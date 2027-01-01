@@ -4,6 +4,7 @@
 .aws/
 .codex/
 .agents/
+.git-data/
 node_modules/
 dist/
 coverage/
