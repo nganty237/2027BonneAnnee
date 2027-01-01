@@ -45,7 +45,6 @@ a { color: inherit; }
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  border-bottom: 1px solid rgba(32, 33, 59, .12);
 }
 
 .wordmark {
@@ -205,7 +204,7 @@ legend, .section-title-row h3, .field-label { display: block; padding: 0; margin
 .recipient-name-label { margin-top: 15px; margin-bottom: 7px; }
 .recipient-name-label span { color: var(--muted); font-size: 10px; font-weight: 400; }
 
-.control-section, .format-fieldset { padding-top: 18px; border-top: 1px solid var(--line); }
+.control-section, .format-fieldset { padding-top: 18px; }
 .section-title-row { align-items: baseline; margin-bottom: 10px; }
 .section-title-row h3 { margin-bottom: 0; }
 .optional-note { color: var(--muted); font-size: 11px; }
@@ -349,7 +348,7 @@ textarea:focus, .signature-input:focus { border-color: var(--purple); box-shadow
 .privacy-icon { color: #e9a927; font-size: 18px; }
 .privacy-strip p { margin: 0; color: #56627a; font-size: 12px; line-height: 1.45; }
 .privacy-strip strong { color: var(--ink); }
-.site-footer { min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 24px; border-top: 1px solid rgba(32, 33, 59, .12); color: var(--muted); font-size: 11px; }
+.site-footer { min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 24px; color: var(--muted); font-size: 11px; }
 .site-footer a { color: var(--purple); font-weight: 700; text-decoration: none; }
 .site-footer a span { margin-left: 4px; }
 
@@ -381,7 +380,7 @@ textarea:focus, .signature-input:focus { border-color: var(--purple); box-shadow
   .firework-four { right: 12%; }
   .studio { grid-template-columns: 1fr; border-radius: 18px; }
   .editor-panel { padding: 22px 19px 23px; }
-  .preview-panel { position: relative; top: auto; padding: 22px 18px 20px; border-top: 1px solid var(--line); border-left: 0; }
+  .preview-panel { position: relative; top: auto; padding: 22px 18px 20px; border-left: 0; }
   .panel-heading { margin-bottom: 18px; }
   .panel-heading h2 { font-size: 24px; }
   .template-choice { min-height: 77px; }
