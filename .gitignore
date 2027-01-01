@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.aws/
+.codex/
+.agents/
+node_modules/
+dist/
+coverage/
+.DS_Store
+assets/fonts/

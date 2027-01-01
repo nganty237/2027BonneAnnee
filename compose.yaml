@@ -1,0 +1,14 @@
+services:
+  voeux-web:
+    build:
+      context: .
+    image: voeux-2027:local
+    ports:
+      - "${VOEUX_PORT:-8080}:8080"
+    restart: unless-stopped
+    mem_limit: 64m
+    cpus: "0.50"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

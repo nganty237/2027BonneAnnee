@@ -1,0 +1,12 @@
+.git
+.aws
+.codex
+.agents
+node_modules
+coverage
+*.log
+README.md
+docs
+assets/fonts/*
+!assets/fonts/brand/
+!assets/fonts/brand/**

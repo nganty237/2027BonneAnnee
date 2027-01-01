@@ -1,0 +1,245 @@
+import { BRAND } from "./templates.js";
+
+function roundedRect(ctx, x, y, width, height, radius) {
+  const r = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + width, y, x + width, y + height, r);
+  ctx.arcTo(x + width, y + height, x, y + height, r);
+  ctx.arcTo(x, y + height, x, y, r);
+  ctx.arcTo(x, y, x + width, y, r);
+  ctx.closePath();
+}
+
+function drawFirework(ctx, x, y, radius, color, rays = 12) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  for (let ray = 0; ray < rays; ray += 1) {
+    const angle = (Math.PI * 2 * ray) / rays;
+    const inner = radius * .36;
+    const outer = radius * (ray % 2 === 0 ? 1 : .82);
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(angle) * inner, y + Math.sin(angle) * inner);
+    ctx.lineTo(x + Math.cos(angle) * outer, y + Math.sin(angle) * outer);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.arc(x, y, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSparkle(ctx, x, y, size, color) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y - size);
+  ctx.quadraticCurveTo(x + size * .14, y - size * .14, x + size, y);
+  ctx.quadraticCurveTo(x + size * .14, y + size * .14, x, y + size);
+  ctx.quadraticCurveTo(x - size * .14, y + size * .14, x - size, y);
+  ctx.quadraticCurveTo(x - size * .14, y - size * .14, x, y - size);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPhotoContent(ctx, photo, x, y, width, height, background) {
+  ctx.fillStyle = background;
+  ctx.fillRect(x, y, width, height);
+  if (!photo) {
+    const inset = Math.min(24, width * .04);
+    ctx.save();
+    ctx.strokeStyle = "rgba(32,33,59,.32)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([12, 10]);
+    ctx.strokeRect(x + inset, y + inset, width - inset * 2, height - inset * 2);
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#59657b";
+    ctx.font = "500 26px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Ta photo ici", x + width / 2, y + height / 2);
+    ctx.restore();
+    return;
+  }
+
+  const photoWidth = photo.naturalWidth || photo.width;
+  const photoHeight = photo.naturalHeight || photo.height;
+  const scale = Math.min(width / photoWidth, height / photoHeight);
+  const renderedWidth = photoWidth * scale;
+  const renderedHeight = photoHeight * scale;
+  ctx.drawImage(photo, x + (width - renderedWidth) / 2, y + (height - renderedHeight) / 2, renderedWidth, renderedHeight);
+}
+
+function drawPhotoFrame(ctx, photo, x, y, width, height, options) {
+  const border = options.border;
+  const fill = options.fill || BRAND.paper;
+  const inset = options.inset || 16;
+  const radius = options.radius || 18;
+  ctx.save();
+  roundedRect(ctx, x, y, width, height, radius);
+  ctx.fillStyle = border;
+  ctx.fill();
+  roundedRect(ctx, x + inset, y + inset, width - inset * 2, height - inset * 2, Math.max(2, radius - inset / 2));
+  ctx.clip();
+  drawPhotoContent(ctx, photo, x + inset, y + inset, width - inset * 2, height - inset * 2, fill);
+  ctx.restore();
+}
+
+function wrapText(ctx, text, maxWidth) {
+  const words = (text || "").trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawMessage(ctx, text, x, y, width, color) {
+  let size = 66;
+  let lines = [];
+  while (size >= 42) {
+    ctx.font = "italic " + size + "px Georgia, \"Times New Roman\", serif";
+    lines = wrapText(ctx, text, width);
+    if (lines.length <= 3) break;
+    size -= 2;
+  }
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  lines.slice(0, 3).forEach((line, index) => ctx.fillText(line, x, y + index * size * 1.12, width));
+}
+
+function drawHeading(ctx, width, yearColor, labelColor, yearY) {
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = labelColor;
+  ctx.font = "700 24px Arial, sans-serif";
+  ctx.fillText("BONNE ANNÉE", width / 2, 58);
+  ctx.fillStyle = yearColor;
+  ctx.font = "800 154px Arial, sans-serif";
+  ctx.fillText("2027", width / 2, yearY);
+}
+
+function drawSignature(ctx, signature, width, height, color) {
+  ctx.fillStyle = color;
+  ctx.font = "600 22px Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  ctx.fillText(signature ? "— " + signature : "— Avec affection", width / 2, height - 48, width - 130);
+}
+
+function drawEclat(ctx, photo, message, signature, width, height, story) {
+  const background = ctx.createLinearGradient(0, 0, width, height);
+  background.addColorStop(0, "#672ed8");
+  background.addColorStop(1, "#35108e");
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, width, height);
+  drawFirework(ctx, 138, story ? 300 : 255, 78, BRAND.gold);
+  drawFirework(ctx, width - 145, story ? 295 : 250, 64, BRAND.pink, 10);
+  drawSparkle(ctx, 170, story ? 1285 : 1080, 19, BRAND.gold);
+  drawSparkle(ctx, width - 168, story ? 1300 : 1085, 16, BRAND.sky);
+  drawHeading(ctx, width, BRAND.paper, BRAND.gold, story ? 125 : 110);
+  const photoY = story ? 440 : 330;
+  const photoHeight = story ? 840 : 565;
+  drawPhotoFrame(ctx, photo, 104, photoY, width - 208, photoHeight, { border: BRAND.gold, fill: "#fff6de", inset: 17, radius: 22 });
+  drawMessage(ctx, message, width / 2, story ? 1360 : 940, width - 180, BRAND.paper);
+  drawSignature(ctx, signature, width, height, BRAND.paper);
+}
+
+function drawInstants(ctx, photo, message, signature, width, height, story) {
+  ctx.fillStyle = "#fff1df";
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#f7d3bd";
+  ctx.fillRect(0, 0, 26, height);
+  drawFirework(ctx, 130, story ? 325 : 255, 54, BRAND.pink, 10);
+  drawFirework(ctx, width - 145, story ? 350 : 270, 62, BRAND.orange);
+  drawSparkle(ctx, 135, story ? 1290 : 925, 20, BRAND.purple);
+  drawSparkle(ctx, width - 132, story ? 1280 : 920, 18, BRAND.gold);
+  drawHeading(ctx, width, "#ec6b65", BRAND.purple, story ? 135 : 118);
+  const photoY = story ? 445 : 335;
+  const photoHeight = story ? 830 : 570;
+  ctx.save();
+  ctx.translate(width / 2, photoY + photoHeight / 2);
+  ctx.rotate(-.012);
+  drawPhotoFrame(ctx, photo, -414, -photoHeight / 2, 828, photoHeight, { border: "#fff", fill: "#ffdcc9", inset: 18, radius: 12 });
+  ctx.restore();
+  drawMessage(ctx, message, width / 2, story ? 1350 : 940, width - 190, BRAND.ink);
+  drawSignature(ctx, signature, width, height, "#e76763");
+}
+
+function drawNouveauJour(ctx, photo, message, signature, width, height, story) {
+  ctx.fillStyle = BRAND.sky;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "rgba(255,255,255,.25)";
+  ctx.beginPath();
+  ctx.arc(width / 2, story ? 970 : 690, story ? 540 : 440, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = BRAND.gold;
+  ctx.beginPath();
+  ctx.arc(width - 180, story ? 315 : 250, 82, 0, Math.PI * 2);
+  ctx.fill();
+  drawFirework(ctx, 140, story ? 320 : 250, 56, BRAND.pink, 10);
+  drawFirework(ctx, width - 145, story ? 1170 : 940, 50, BRAND.purple, 10);
+  drawSparkle(ctx, 170, story ? 1295 : 915, 16, BRAND.orange);
+  drawHeading(ctx, width, BRAND.purple, BRAND.ink, story ? 132 : 112);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = BRAND.purpleDark;
+  ctx.font = "italic 34px Georgia, \"Times New Roman\", serif";
+  ctx.fillText("un nouveau départ", width / 2, story ? 328 : 285);
+  const photoY = story ? 450 : 350;
+  const photoHeight = story ? 820 : 560;
+  drawPhotoFrame(ctx, photo, 112, photoY, width - 224, photoHeight, { border: BRAND.paper, fill: "#e8f5fb", inset: 18, radius: 17 });
+  drawMessage(ctx, message, width / 2, story ? 1360 : 930, width - 190, BRAND.ink);
+  drawSignature(ctx, signature, width, height, BRAND.purpleDark);
+}
+
+function drawLumiere(ctx, photo, message, signature, width, height, story) {
+  ctx.fillStyle = "#f5dce8";
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#fee8c5";
+  ctx.beginPath();
+  ctx.arc(width / 2, story ? 555 : 440, story ? 420 : 360, 0, Math.PI * 2);
+  ctx.fill();
+  drawFirework(ctx, 150, story ? 300 : 245, 56, BRAND.orange, 10);
+  drawFirework(ctx, width - 150, story ? 310 : 250, 56, BRAND.purple, 10);
+  drawSparkle(ctx, 165, story ? 1290 : 930, 18, BRAND.pink);
+  drawSparkle(ctx, width - 160, story ? 1300 : 925, 20, BRAND.gold);
+  drawHeading(ctx, width, "#48227c", "#d95c7a", story ? 132 : 112);
+  const photoY = story ? 450 : 345;
+  const photoHeight = story ? 820 : 565;
+  drawPhotoFrame(ctx, photo, 115, photoY, width - 230, photoHeight, { border: "#fff", fill: "#fff8ef", inset: 18, radius: 28 });
+  drawMessage(ctx, message, width / 2, story ? 1360 : 935, width - 185, "#40264f");
+  drawSignature(ctx, signature, width, height, "#d95c7a");
+}
+
+export function drawCard(canvas, { templateId, format, photo, message, signature }) {
+  const width = 1080;
+  const height = format === "story" ? 1920 : 1350;
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  canvas.classList.toggle("is-story", format === "story");
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, width, height);
+  const story = format === "story";
+  const renderers = {
+    eclat: drawEclat,
+    instants: drawInstants,
+    "nouveau-jour": drawNouveauJour,
+    lumiere: drawLumiere,
+  };
+  (renderers[templateId] || drawNouveauJour)(ctx, photo, message, signature, width, height, story);
+}

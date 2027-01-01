@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2f7fb" />
+    <meta name="description" content="Crée une carte de vœux 2027 avec ta photo et partage-la avec ceux que tu aimes." />
+    <title>Bonne année 2027 — Crée ta carte</title>
+    <link rel="icon" type="image/png" href="./assets/brand/mascotte-salut.png" />
+    <link rel="stylesheet" href="./src/css/app.css" />
+    <script type="module" src="./src/js/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header" id="top">
+      <a class="wordmark" href="#top" aria-label="Bonne année 2027, accueil">
+        <img src="./assets/brand/mascotte-salut.png" alt="" />
+        <span>Bonne année <strong>2027</strong></span>
+      </a>
+      <p class="header-message">Une petite attention pour ceux que tu aimes</p>
+    </header>
+
+    <main>
+      <section class="welcome" aria-labelledby="page-title">
+        <div class="welcome-copy">
+          <p class="welcome-eyebrow"><span aria-hidden="true">✦</span> Célébrons la nouvelle année</p>
+          <h1 id="page-title">Tes vœux méritent<br /><em>une belle carte.</em></h1>
+          <p class="welcome-description">Choisis ton modèle, ajoute ta photo et quelques mots, puis partage un peu de bonheur pour 2027.</p>
+        </div>
+        <div class="fireworks" aria-hidden="true">
+          <span class="firework firework-one"></span>
+          <span class="firework firework-two"></span>
+          <span class="firework firework-three"></span>
+          <span class="firework firework-four"></span>
+          <span class="firework-star">✦</span>
+        </div>
+      </section>
+
+      <section class="studio" id="atelier" aria-label="Créateur de carte de vœux">
+        <div class="editor-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">À toi de jouer</p>
+              <h2>Crée ta carte</h2>
+            </div>
+            <span class="free-note">Gratuit<br />sans compte</span>
+          </div>
+
+          <fieldset class="template-fieldset">
+            <legend>Choisis un modèle</legend>
+            <div class="template-grid" role="group" aria-label="Modèle de carte">
+              <button class="template-choice" type="button" data-template="eclat" aria-pressed="false">
+                <span class="template-thumb thumb-eclat" aria-hidden="true"><i class="thumb-year">27</i><i class="thumb-photo"></i><i class="thumb-burst"></i></span>
+                <span class="choice-copy"><strong>Éclat</strong><small>Une année qui brille</small></span>
+              </button>
+              <button class="template-choice" type="button" data-template="instants" aria-pressed="false">
+                <span class="template-thumb thumb-instants" aria-hidden="true"><i class="thumb-year">27</i><i class="thumb-photo"></i><i class="thumb-sun"></i></span>
+                <span class="choice-copy"><strong>Instants</strong><small>Un souvenir à partager</small></span>
+              </button>
+              <button class="template-choice is-selected" type="button" data-template="nouveau-jour" aria-pressed="true">
+                <span class="template-thumb thumb-nouveau" aria-hidden="true"><i class="thumb-year">27</i><i class="thumb-photo"></i><i class="thumb-sun"></i></span>
+                <span class="choice-copy"><strong>Nouveau jour</strong><small>Tout est à venir</small></span>
+              </button>
+              <button class="template-choice" type="button" data-template="lumiere" aria-pressed="false">
+                <span class="template-thumb thumb-lumiere" aria-hidden="true"><i class="thumb-year">27</i><i class="thumb-photo"></i><i class="thumb-sparkle">✦</i></span>
+                <span class="choice-copy"><strong>Lumière</strong><small>Des vœux tout doux</small></span>
+              </button>
+            </div>
+          </fieldset>
+
+          <section class="control-section photo-section" aria-labelledby="photo-label">
+            <div class="section-title-row">
+              <h3 id="photo-label">Ajoute ta photo</h3>
+              <span class="optional-note">Facultatif</span>
+            </div>
+            <input class="visually-hidden" id="photo-input" type="file" accept="image/*" aria-describedby="photo-help" />
+            <div class="upload-line">
+              <label class="upload-button" for="photo-input">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4" /></svg>
+                <span id="upload-label">Choisir une photo</span>
+              </label>
+              <button class="clear-photo" id="clear-photo" type="button" hidden>Retirer</button>
+            </div>
+            <p class="control-hint" id="photo-help">Jusqu’à 20 Mo. Ta photo reste sur ton appareil.</p>
+          </section>
+
+          <section class="control-section message-section" aria-labelledby="message-label">
+            <label class="field-label" id="message-label" for="message-input">Écris ton message</label>
+            <textarea id="message-input" maxlength="100" rows="3">Que 2027 t’apporte le meilleur.</textarea>
+            <div class="field-meta"><span>Tu peux le modifier comme tu veux.</span><span id="message-count">0 / 100</span></div>
+            <label class="field-label signature-label" for="signature-input">Signé</label>
+            <input class="signature-input" id="signature-input" type="text" maxlength="30" value="Avec affection" />
+          </section>
+
+          <fieldset class="format-fieldset">
+            <legend>Format de la carte</legend>
+            <div class="format-options" role="group" aria-label="Format de la carte">
+              <button type="button" class="format-choice is-selected" data-format="portrait" aria-pressed="true">Portrait <span>4:5</span></button>
+              <button type="button" class="format-choice" data-format="story" aria-pressed="false">Statut <span>9:16</span></button>
+            </div>
+          </fieldset>
+        </div>
+
+        <section class="preview-panel" aria-labelledby="preview-title">
+          <div class="preview-heading">
+            <div>
+              <p class="eyebrow">Presque prêt à envoyer</p>
+              <h2 id="preview-title">Aperçu de ta carte</h2>
+            </div>
+            <span class="live-status"><span></span>Instantané</span>
+          </div>
+
+          <div class="preview-stage">
+            <canvas id="card-canvas" width="1080" height="1350" role="img" aria-label="Aperçu de ta carte de vœux 2027"></canvas>
+          </div>
+
+          <div class="export-actions">
+            <button class="download-button" id="download-button" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M5 17v2.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V17" /></svg>
+              Télécharger l’image
+            </button>
+            <button class="share-button" id="share-button" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.7 7.5-4.4M8.2 13.3l7.5 4.4" /></svg>
+              Partager sur WhatsApp
+            </button>
+          </div>
+          <p class="share-hint">Sur téléphone, choisis WhatsApp dans la feuille de partage.</p>
+          <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+          <a class="fallback-whatsapp" id="fallback-whatsapp" href="https://wa.me/" target="_blank" rel="noreferrer" hidden>Ouvrir WhatsApp</a>
+        </section>
+      </section>
+
+      <section class="privacy-strip" aria-label="Confidentialité">
+        <span class="privacy-icon" aria-hidden="true">✦</span>
+        <p><strong>Ta photo reste à toi.</strong> Elle sert à composer la carte dans ton navigateur et n’est pas envoyée sur un serveur.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>À partager avec ceux qu’on aime.</span>
+      <a href="#top">Bonne année 2027 <span aria-hidden="true">↑</span></a>
+    </footer>
+  </body>
+</html>
