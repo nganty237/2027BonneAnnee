@@ -112,6 +112,7 @@ function selectRecipient(button) {
   });
   updateMessageSuggestions();
   clearShareFallback();
+  queueDraw({ animate: true });
 }
 
 function selectFormat(button) {

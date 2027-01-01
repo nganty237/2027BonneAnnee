@@ -14,7 +14,7 @@ Les attentes de simplicité et de confidentialité sont des hypothèses à confi
 
 - Une page en français, adaptée aux téléphones et ordinateurs.
 - Quatre modèles visuellement différents.
-- Destinataire au choix, prénom facultatif et propositions de messages selon la relation.
+- Destinataire au choix, prénom ou nom facultatif, cadre photo adapté à la relation et propositions de messages.
 - Ajout local d’une photo, jusqu’à 20 Mo, depuis le bouton ou directement depuis l’aperçu.
 - Message et signature personnalisables, décorations et cadrage de photo, avec aperçu instantané.
 - Formats portrait 4:5 et statut 9:16.
@@ -45,6 +45,8 @@ La palette privilégie le violet, le bleu ciel, le rose corail et le jaune doré
 - **Instants :** tons chauds, photo souvenir et touches corail.
 - **Nouveau jour :** bleu ciel, soleil doré et nouveau départ.
 - **Lumière :** rose doux, halo doré et photo encadrée.
+
+Le destinataire adapte aussi le cadre de la photo : cœurs pour un message amoureux, détails chaleureux pour la famille, confettis pour les amis et double bordure discrète pour les collègues.
 
 Sur ordinateur, les commandes et l’aperçu sont côte à côte. Sur téléphone, les commandes passent d’abord et les actions restent faciles à atteindre.
 
