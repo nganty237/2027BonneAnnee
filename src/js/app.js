@@ -17,6 +17,7 @@ const mobileStepSections = [...document.querySelectorAll(".mobile-step")];
 const mobileStepNavButtons = [...document.querySelectorAll(".mobile-editor-nav [data-mobile-step-target]")];
 const messageIdeasDisclosure = document.querySelector("#message-ideas");
 const styleOptionsDisclosure = document.querySelector("#style-options");
+const mobilePhotoStepButton = document.querySelector("#mobile-photo-step-button");
 const photoInput = document.querySelector("#photo-input");
 const uploadLabel = document.querySelector("#upload-label");
 const photoStatus = document.querySelector("#photo-status");
@@ -106,6 +107,10 @@ function syncMobileDisclosureDefaults() {
   const expanded = !mobileCarouselQuery.matches;
   messageIdeasDisclosure.open = expanded;
   styleOptionsDisclosure.open = expanded;
+}
+
+function updateMobilePhotoStepAction() {
+  mobilePhotoStepButton.textContent = state.photo ? "Changer la photo" : "Ajouter une photo";
 }
 
 function clearShareFallback() {
@@ -212,7 +217,7 @@ function setupTemplateCarousel() {
       visibleTemplatePreviews.clear();
       return;
     }
-    if (!studio.dataset.mobileStepActive) setMobileEditorStep("photo", { scroll: false });
+    if (!studio.dataset.mobileStepActive) setMobileEditorStep("modeles", { scroll: false });
     const selected = document.querySelector(".template-choice.is-selected");
     if (selected) centerTemplateChoice(selected, "auto");
     drawVisibleTemplatePreviews();
@@ -502,6 +507,7 @@ photoInput.addEventListener("change", async () => {
     }
     releasePhoto(state.photo);
     state.photo = photo;
+    updateMobilePhotoStepAction();
     state.photoPan = { x: 0, y: 0 };
     uploadLabel.textContent = file.name.length > 23 ? `${file.name.slice(0, 20)}…` : file.name;
     clearPhotoButton.hidden = false;
@@ -524,6 +530,7 @@ clearPhotoButton.addEventListener("click", () => {
   photoRequest += 1;
   releasePhoto(state.photo);
   state.photo = null;
+  updateMobilePhotoStepAction();
   state.photoPan = { x: 0, y: 0 };
   photoInput.value = "";
   uploadLabel.textContent = "Choisir une photo";
@@ -622,7 +629,8 @@ shareButton.addEventListener("click", async () => {
 updateMessageCount();
 updateMessageSuggestions();
 syncMobileDisclosureDefaults();
-if (mobileCarouselQuery.matches) setMobileEditorStep("photo", { scroll: false });
+updateMobilePhotoStepAction();
+if (mobileCarouselQuery.matches) setMobileEditorStep("modeles", { scroll: false });
 setupTemplateCarousel();
 drawLatestCard();
 document.fonts.ready.then(drawLatestCard);
