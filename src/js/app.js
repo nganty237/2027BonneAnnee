@@ -4,6 +4,8 @@ import { loadPhotoFile, releasePhoto } from "./photos.js";
 import { downloadCard, prepareWhatsAppLink, shareCard, supportsFileSharing } from "./share.js";
 
 const canvas = document.querySelector("#card-canvas");
+const studio = document.querySelector(".studio");
+const previewPanel = document.querySelector(".preview-panel");
 const previewStage = document.querySelector(".preview-stage");
 const photoDragLayer = document.querySelector("#photo-drag-layer");
 const previewPhotoHint = document.querySelector("#preview-photo-hint");
@@ -13,6 +15,8 @@ const templatePreviewSource = document.createElement("canvas");
 const mobileCarouselQuery = window.matchMedia("(max-width: 760px)");
 const photoInput = document.querySelector("#photo-input");
 const uploadLabel = document.querySelector("#upload-label");
+const photoStatus = document.querySelector("#photo-status");
+const adjustPhotoButton = document.querySelector("#adjust-photo-button");
 const clearPhotoButton = document.querySelector("#clear-photo");
 const messageInput = document.querySelector("#message-input");
 const recipientNameInput = document.querySelector("#recipient-name");
@@ -59,6 +63,16 @@ const templatePreviewObserver = "IntersectionObserver" in window
 
 function setStatus(message) {
   statusMessage.textContent = message;
+}
+
+function setPhotoStatus(message) {
+  photoStatus.textContent = message;
+}
+
+function setMobileDetailedPreview(open) {
+  studio.classList.toggle("mobile-preview-open", open);
+  adjustPhotoButton.setAttribute("aria-expanded", String(open));
+  adjustPhotoButton.textContent = open ? "Masquer l’aperçu détaillé" : "Ajuster le cadrage";
 }
 
 function clearShareFallback() {
@@ -324,6 +338,20 @@ photoInput.addEventListener("click", () => {
   photoInput.value = "";
 });
 
+adjustPhotoButton.addEventListener("click", () => {
+  const open = !studio.classList.contains("mobile-preview-open");
+  setMobileDetailedPreview(open);
+  if (open) {
+    requestAnimationFrame(() => {
+      updatePhotoDragLayer();
+      previewPanel.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }
+});
+
 canvas.addEventListener("click", openPhotoPicker);
 canvas.addEventListener("keydown", (event) => {
   const directions = {
@@ -414,16 +442,19 @@ photoInput.addEventListener("change", async () => {
   const requestId = ++photoRequest;
   if (!file.type.startsWith("image/")) {
     setStatus("Choisis un fichier image pour ta carte.");
+    setPhotoStatus("Choisis un fichier image pour ta carte.");
     photoInput.value = "";
     return;
   }
   if (file.size > 20 * 1024 * 1024) {
     setStatus("Cette image dépasse 20 Mo. Choisis un fichier plus léger.");
+    setPhotoStatus("Cette image dépasse 20 Mo. Choisis un fichier plus léger.");
     photoInput.value = "";
     return;
   }
 
   setStatus("La photo se charge dans l’aperçu…");
+  setPhotoStatus("Photo en cours de chargement…");
   try {
     const photo = await loadPhotoFile(file);
     if (requestId !== photoRequest) {
@@ -435,13 +466,25 @@ photoInput.addEventListener("change", async () => {
     state.photoPan = { x: 0, y: 0 };
     uploadLabel.textContent = file.name.length > 23 ? `${file.name.slice(0, 20)}…` : file.name;
     clearPhotoButton.hidden = false;
+    adjustPhotoButton.hidden = false;
+    setMobileDetailedPreview(false);
     fallbackWhatsApp.hidden = true;
     setStatus("Photo ajoutée. Tu peux encore changer de modèle.");
+    setPhotoStatus("Photo ajoutée. Compare les modèles juste après.");
     queueDraw({ animate: true });
+    if (mobileCarouselQuery.matches) {
+      requestAnimationFrame(() => {
+        document.querySelector("#modeles").scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start",
+        });
+      });
+    }
   } catch {
     if (requestId !== photoRequest) return;
     photoInput.value = "";
     setStatus("Cette image n’a pas pu être ouverte. Essaie un autre fichier image.");
+    setPhotoStatus("Cette image n’a pas pu être ouverte. Essaie un autre fichier.");
   }
 });
 
@@ -453,6 +496,9 @@ clearPhotoButton.addEventListener("click", () => {
   photoInput.value = "";
   uploadLabel.textContent = "Choisir une photo";
   clearPhotoButton.hidden = true;
+  adjustPhotoButton.hidden = true;
+  setMobileDetailedPreview(false);
+  setPhotoStatus("La photo a été retirée.");
   clearShareFallback();
   setStatus("La photo a été retirée de ta carte.");
   queueDraw();

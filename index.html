@@ -36,13 +36,13 @@
       </section>
 
       <nav class="mobile-editor-nav" aria-label="Navigation de l’atelier">
+        <a href="#photo">Photo</a>
         <a href="#modeles">Modèles</a>
         <a href="#destinataire">Pour qui</a>
-        <a href="#photo">Photo</a>
         <a href="#message">Message</a>
         <a href="#decoration">Déco</a>
         <a href="#format">Format</a>
-        <a href="#apercu">Aperçu</a>
+        <a href="#apercu">Partager</a>
       </nav>
 
       <section class="studio" id="atelier" aria-label="Créateur de carte de vœux">
@@ -109,12 +109,14 @@
               <button class="clear-photo" id="clear-photo" type="button" hidden>Retirer</button>
             </div>
             <p class="control-hint" id="photo-help">Jusqu’à 20 Mo. Ta photo reste sur ton appareil.</p>
+            <p class="photo-status" id="photo-status" role="status" aria-live="polite"></p>
             <div class="photo-fit-control">
               <span class="field-label">Cadrage de la photo</span>
               <div class="photo-fit-options" role="group" aria-label="Cadrage de la photo">
                 <button type="button" class="photo-fit-choice is-selected" data-photo-fit="contain" aria-pressed="true">Photo entière</button>
                 <button type="button" class="photo-fit-choice" data-photo-fit="cover" aria-pressed="false">Remplir le cadre</button>
               </div>
+              <button class="adjust-photo-button" id="adjust-photo-button" type="button" aria-expanded="false" aria-controls="apercu" hidden>Ajuster le cadrage</button>
             </div>
           </section>
 
