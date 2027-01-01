@@ -36,13 +36,9 @@
       </section>
 
       <nav class="mobile-editor-nav" aria-label="Navigation de l’atelier">
-        <a href="#photo">Photo</a>
-        <a href="#modeles">Modèles</a>
-        <a href="#destinataire">Pour qui</a>
-        <a href="#message">Message</a>
-        <a href="#decoration">Déco</a>
-        <a href="#format">Format</a>
-        <a href="#apercu">Partager</a>
+        <button class="is-active" type="button" data-mobile-step-target="photo" aria-current="step">Photo</button>
+        <button type="button" data-mobile-step-target="modeles">Modèles</button>
+        <button type="button" data-mobile-step-target="personnaliser">Options</button>
       </nav>
 
       <section class="studio" id="atelier" aria-label="Créateur de carte de vœux">
@@ -55,6 +51,7 @@
             <span class="free-note">Gratuit<br />sans compte</span>
           </div>
 
+          <div class="mobile-step" id="mobile-step-modeles" data-mobile-step="modeles">
           <fieldset class="template-fieldset" id="modeles" tabindex="-1">
             <legend>Choisis un modèle</legend>
             <div class="template-grid" role="group" aria-label="Modèles de carte, glisse pour les parcourir" aria-roledescription="carrousel">
@@ -81,7 +78,17 @@
             </div>
             <p class="template-carousel-hint">Glisse les cartes pour comparer les modèles.</p>
           </fieldset>
+          <div class="mobile-step-actions">
+            <button class="step-secondary" type="button" data-mobile-step-target="photo">Changer la photo</button>
+            <button class="step-primary" type="button" data-mobile-step-target="personnaliser">Personnaliser</button>
+          </div>
+          </div>
 
+          <div class="mobile-step" id="mobile-step-personnaliser" data-mobile-step="personnaliser">
+          <div class="mobile-step-heading">
+            <p class="eyebrow">Dernière étape</p>
+            <h3>Personnalise ta carte</h3>
+          </div>
           <fieldset class="control-section recipient-fieldset" id="destinataire" tabindex="-1">
             <legend>Pour qui est ta carte ?</legend>
             <div class="recipient-options" role="group" aria-label="Destinataire">
@@ -94,7 +101,9 @@
             <input class="signature-input" id="recipient-name" type="text" maxlength="30" autocomplete="given-name" placeholder="Ex. Sarah ou Famille Diallo" />
             <p class="control-hint">Les idées de message et le cadre s’adaptent à ton choix.</p>
           </fieldset>
+          </div>
 
+          <div class="mobile-step" id="mobile-step-photo" data-mobile-step="photo">
           <section class="control-section photo-section" id="photo" aria-labelledby="photo-label" tabindex="-1">
             <div class="section-title-row">
               <h3 id="photo-label">Ajoute ta photo</h3>
@@ -116,22 +125,29 @@
                 <button type="button" class="photo-fit-choice is-selected" data-photo-fit="contain" aria-pressed="true">Photo entière</button>
                 <button type="button" class="photo-fit-choice" data-photo-fit="cover" aria-pressed="false">Remplir le cadre</button>
               </div>
-              <button class="adjust-photo-button" id="adjust-photo-button" type="button" aria-expanded="false" aria-controls="apercu" hidden>Ajuster le cadrage</button>
             </div>
           </section>
+          <div class="mobile-step-actions">
+            <button class="step-primary" type="button" data-mobile-step-target="modeles">Voir les modèles</button>
+          </div>
+          </div>
 
+          <div class="mobile-step" data-mobile-step="personnaliser">
           <section class="control-section message-section" id="message" aria-labelledby="message-label" tabindex="-1">
             <label class="field-label" id="message-label" for="message-input">Écris ton message</label>
             <textarea id="message-input" maxlength="100" rows="3">Que 2027 t’apporte le meilleur.</textarea>
-            <div class="message-ideas">
-              <p class="ideas-title" id="ideas-title">Quelques idées pour ta famille</p>
+            <details class="message-ideas" id="message-ideas">
+              <summary class="ideas-title" id="ideas-title">Quelques idées pour ta famille</summary>
               <div class="message-suggestions" id="message-suggestions" role="group" aria-labelledby="ideas-title"></div>
-            </div>
+            </details>
             <div class="field-meta"><span>Tu peux le modifier comme tu veux.</span><span id="message-count">0 / 100</span></div>
             <label class="field-label signature-label" for="signature-input">Signé</label>
             <input class="signature-input" id="signature-input" type="text" maxlength="30" value="Avec affection" />
           </section>
 
+          <details class="style-options" id="style-options">
+          <summary>Décoration et format</summary>
+          <div class="style-options-content">
           <fieldset class="format-fieldset decoration-fieldset" id="decoration" tabindex="-1">
             <legend>Ajoute une petite déco</legend>
             <div class="decoration-options" role="group" aria-label="Décoration de la carte">
@@ -149,6 +165,10 @@
               <button type="button" class="format-choice" data-format="story" aria-pressed="false">Statut <span>9:16</span></button>
             </div>
           </fieldset>
+          </div>
+          </details>
+          <button class="adjust-photo-button" id="adjust-photo-button" type="button" aria-expanded="false" aria-controls="apercu" hidden>Ajuster le cadrage</button>
+          </div>
         </div>
 
         <section class="preview-panel" id="apercu" aria-labelledby="preview-title" tabindex="-1">

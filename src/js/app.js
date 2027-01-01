@@ -13,6 +13,10 @@ const templateGrid = document.querySelector(".template-grid");
 const templatePreviewCanvases = [...document.querySelectorAll("[data-template-preview]")];
 const templatePreviewSource = document.createElement("canvas");
 const mobileCarouselQuery = window.matchMedia("(max-width: 760px)");
+const mobileStepSections = [...document.querySelectorAll(".mobile-step")];
+const mobileStepNavButtons = [...document.querySelectorAll(".mobile-editor-nav [data-mobile-step-target]")];
+const messageIdeasDisclosure = document.querySelector("#message-ideas");
+const styleOptionsDisclosure = document.querySelector("#style-options");
 const photoInput = document.querySelector("#photo-input");
 const uploadLabel = document.querySelector("#upload-label");
 const photoStatus = document.querySelector("#photo-status");
@@ -73,6 +77,35 @@ function setMobileDetailedPreview(open) {
   studio.classList.toggle("mobile-preview-open", open);
   adjustPhotoButton.setAttribute("aria-expanded", String(open));
   adjustPhotoButton.textContent = open ? "Masquer l’aperçu détaillé" : "Ajuster le cadrage";
+}
+
+function setMobileEditorStep(step, { scroll = true } = {}) {
+  if (!mobileCarouselQuery.matches) return;
+  studio.dataset.mobileStepActive = step;
+  mobileStepSections.forEach((section) => {
+    section.classList.toggle("is-active", section.dataset.mobileStep === step);
+  });
+  mobileStepNavButtons.forEach((button) => {
+    const active = button.dataset.mobileStepTarget === step;
+    button.classList.toggle("is-active", active);
+    if (active) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
+  if (step !== "personnaliser") setMobileDetailedPreview(false);
+  if (scroll) {
+    requestAnimationFrame(() => {
+      document.getElementById(`mobile-step-${step}`)?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }
+}
+
+function syncMobileDisclosureDefaults() {
+  const expanded = !mobileCarouselQuery.matches;
+  messageIdeasDisclosure.open = expanded;
+  styleOptionsDisclosure.open = expanded;
 }
 
 function clearShareFallback() {
@@ -174,10 +207,12 @@ function setupTemplateCarousel() {
   }, { passive: true });
 
   const refreshCarousel = () => {
+    syncMobileDisclosureDefaults();
     if (!mobileCarouselQuery.matches) {
       visibleTemplatePreviews.clear();
       return;
     }
+    if (!studio.dataset.mobileStepActive) setMobileEditorStep("photo", { scroll: false });
     const selected = document.querySelector(".template-choice.is-selected");
     if (selected) centerTemplateChoice(selected, "auto");
     drawVisibleTemplatePreviews();
@@ -296,6 +331,10 @@ function selectDecoration(button) {
 
 document.querySelectorAll(".template-choice").forEach((button) => {
   button.addEventListener("click", () => selectTemplate(button));
+});
+
+document.querySelectorAll("[data-mobile-step-target]").forEach((button) => {
+  button.addEventListener("click", () => setMobileEditorStep(button.dataset.mobileStepTarget));
 });
 
 templateGrid.addEventListener("keydown", (event) => {
@@ -472,14 +511,7 @@ photoInput.addEventListener("change", async () => {
     setStatus("Photo ajoutée. Tu peux encore changer de modèle.");
     setPhotoStatus("Photo ajoutée. Compare les modèles juste après.");
     queueDraw({ animate: true });
-    if (mobileCarouselQuery.matches) {
-      requestAnimationFrame(() => {
-        document.querySelector("#modeles").scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-          block: "start",
-        });
-      });
-    }
+    if (mobileCarouselQuery.matches) setMobileEditorStep("modeles");
   } catch {
     if (requestId !== photoRequest) return;
     photoInput.value = "";
@@ -498,6 +530,7 @@ clearPhotoButton.addEventListener("click", () => {
   clearPhotoButton.hidden = true;
   adjustPhotoButton.hidden = true;
   setMobileDetailedPreview(false);
+  if (mobileCarouselQuery.matches) setMobileEditorStep("photo");
   setPhotoStatus("La photo a été retirée.");
   clearShareFallback();
   setStatus("La photo a été retirée de ta carte.");
@@ -588,6 +621,8 @@ shareButton.addEventListener("click", async () => {
 
 updateMessageCount();
 updateMessageSuggestions();
+syncMobileDisclosureDefaults();
+if (mobileCarouselQuery.matches) setMobileEditorStep("photo", { scroll: false });
 setupTemplateCarousel();
 drawLatestCard();
 document.fonts.ready.then(drawLatestCard);
