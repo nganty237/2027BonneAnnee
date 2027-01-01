@@ -18,6 +18,7 @@ const mobileStepNavButtons = [...document.querySelectorAll(".mobile-editor-nav [
 const messageIdeasDisclosure = document.querySelector("#message-ideas");
 const styleOptionsDisclosure = document.querySelector("#style-options");
 const mobilePhotoStepButton = document.querySelector("#mobile-photo-step-button");
+const mobilePhotoTools = document.querySelector("#mobile-photo-tools");
 const photoInput = document.querySelector("#photo-input");
 const uploadLabel = document.querySelector("#upload-label");
 const photoStatus = document.querySelector("#photo-status");
@@ -31,6 +32,8 @@ const signatureInput = document.querySelector("#signature-input");
 const messageCount = document.querySelector("#message-count");
 const statusMessage = document.querySelector("#status-message");
 const fallbackWhatsApp = document.querySelector("#fallback-whatsapp");
+const mobileStatusMessage = document.querySelector("#mobile-status-message");
+const mobileFallbackWhatsApp = document.querySelector("#mobile-fallback-whatsapp");
 const downloadButton = document.querySelector("#download-button");
 const shareButton = document.querySelector("#share-button");
 
@@ -68,6 +71,7 @@ const templatePreviewObserver = "IntersectionObserver" in window
 
 function setStatus(message) {
   statusMessage.textContent = message;
+  mobileStatusMessage.textContent = message;
 }
 
 function setPhotoStatus(message) {
@@ -115,6 +119,7 @@ function updateMobilePhotoStepAction() {
 
 function clearShareFallback() {
   fallbackWhatsApp.hidden = true;
+  mobileFallbackWhatsApp.hidden = true;
   setStatus("");
 }
 
@@ -342,6 +347,9 @@ document.querySelectorAll("[data-mobile-step-target]").forEach((button) => {
   button.addEventListener("click", () => setMobileEditorStep(button.dataset.mobileStepTarget));
 });
 
+document.querySelector('[data-mobile-action="download"]').addEventListener("click", () => downloadButton.click());
+document.querySelector('[data-mobile-action="share"]').addEventListener("click", () => shareButton.click());
+
 templateGrid.addEventListener("keydown", (event) => {
   if (!mobileCarouselQuery.matches || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
   const choices = [...document.querySelectorAll(".template-choice")];
@@ -512,8 +520,10 @@ photoInput.addEventListener("change", async () => {
     uploadLabel.textContent = file.name.length > 23 ? `${file.name.slice(0, 20)}…` : file.name;
     clearPhotoButton.hidden = false;
     adjustPhotoButton.hidden = false;
+    mobilePhotoTools.hidden = false;
     setMobileDetailedPreview(false);
     fallbackWhatsApp.hidden = true;
+    mobileFallbackWhatsApp.hidden = true;
     setStatus("Photo ajoutée. Tu peux encore changer de modèle.");
     setPhotoStatus("Photo ajoutée. Compare les modèles juste après.");
     queueDraw({ animate: true });
@@ -536,6 +546,7 @@ clearPhotoButton.addEventListener("click", () => {
   uploadLabel.textContent = "Choisir une photo";
   clearPhotoButton.hidden = true;
   adjustPhotoButton.hidden = true;
+  mobilePhotoTools.hidden = true;
   setMobileDetailedPreview(false);
   if (mobileCarouselQuery.matches) setMobileEditorStep("photo");
   setPhotoStatus("La photo a été retirée.");
@@ -548,6 +559,7 @@ messageInput.addEventListener("input", () => {
   state.message = messageInput.value;
   updateMessageCount();
   fallbackWhatsApp.hidden = true;
+  mobileFallbackWhatsApp.hidden = true;
   setStatus("");
   queueDraw();
 });
@@ -555,6 +567,7 @@ messageInput.addEventListener("input", () => {
 signatureInput.addEventListener("input", () => {
   state.signature = signatureInput.value;
   fallbackWhatsApp.hidden = true;
+  mobileFallbackWhatsApp.hidden = true;
   setStatus("");
   queueDraw();
 });
@@ -575,10 +588,12 @@ downloadButton.addEventListener("click", () => {
 shareButton.addEventListener("click", async () => {
   shareButton.disabled = true;
   fallbackWhatsApp.hidden = true;
+  mobileFallbackWhatsApp.hidden = true;
   let whatsappWindow = null;
 
   const finishWhatsAppFallback = () => {
     prepareWhatsAppLink(fallbackWhatsApp, "Je t’envoie ma carte de vœux 2027 !");
+    prepareWhatsAppLink(mobileFallbackWhatsApp, "Je t’envoie ma carte de vœux 2027 !");
     if (whatsappWindow && !whatsappWindow.closed) {
       whatsappWindow.location.href = fallbackWhatsApp.href;
       setStatus("La carte est téléchargée. Ajoute le PNG au message WhatsApp ouvert.");

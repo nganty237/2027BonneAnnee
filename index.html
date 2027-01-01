@@ -78,10 +78,32 @@
             </div>
             <p class="template-carousel-hint">Glisse les cartes pour comparer les modèles.</p>
           </fieldset>
+          <div class="mobile-photo-tools" id="mobile-photo-tools" hidden>
+            <fieldset class="mobile-fit-fieldset">
+              <legend>Cadrage de la photo</legend>
+              <div class="photo-fit-options" role="group" aria-label="Cadrage de la photo">
+                <button type="button" class="photo-fit-choice is-selected" data-photo-fit="contain" aria-pressed="true">Photo entière</button>
+                <button type="button" class="photo-fit-choice" data-photo-fit="cover" aria-pressed="false">Remplir le cadre</button>
+              </div>
+            </fieldset>
+            <button class="adjust-photo-button" id="adjust-photo-button" type="button" aria-expanded="false" aria-controls="apercu" hidden>Ajuster le cadrage</button>
+          </div>
           <div class="mobile-step-actions">
             <button class="step-secondary" id="mobile-photo-step-button" type="button" data-mobile-step-target="photo">Ajouter une photo</button>
             <button class="step-primary" type="button" data-mobile-step-target="personnaliser">Personnaliser</button>
           </div>
+          <div class="mobile-export-actions" role="group" aria-label="Actions de la carte">
+            <button class="download-button" type="button" data-mobile-action="download" aria-label="Télécharger la carte en PNG">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M5 17v2.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V17" /></svg>
+              Télécharger
+            </button>
+            <button class="share-button" type="button" data-mobile-action="share" aria-label="Partager la carte sur WhatsApp">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.7 7.5-4.4M8.2 13.3l7.5 4.4" /></svg>
+              Partager
+            </button>
+          </div>
+          <p class="mobile-status-message" id="mobile-status-message" role="status" aria-live="polite"></p>
+          <a class="fallback-whatsapp mobile-fallback-whatsapp" id="mobile-fallback-whatsapp" href="https://wa.me/" target="_blank" rel="noreferrer" hidden>Ouvrir WhatsApp</a>
           </div>
 
           <div class="mobile-step" id="mobile-step-personnaliser" data-mobile-step="personnaliser">
@@ -167,7 +189,6 @@
           </fieldset>
           </div>
           </details>
-          <button class="adjust-photo-button" id="adjust-photo-button" type="button" aria-expanded="false" aria-controls="apercu" hidden>Ajuster le cadrage</button>
           </div>
         </div>
 

@@ -367,6 +367,7 @@ textarea:focus, .signature-input:focus { border-color: var(--purple); box-shadow
 .mobile-editor-nav { display: none; }
 .mobile-step { display: contents; }
 .mobile-step-heading, .mobile-step-actions { display: none; }
+.mobile-photo-tools, .mobile-export-actions, .mobile-status-message { display: none; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .template-choice:focus-visible, .recipient-choice:focus-visible, .photo-fit-choice:focus-visible, .decoration-choice:focus-visible, .message-suggestion:focus-visible, .format-choice:focus-visible, .clear-photo:focus-visible, .upload-button:focus-visible, .download-button:focus-visible, .share-button:focus-visible, .wordmark:focus-visible, .fallback-whatsapp:focus-visible, .site-footer a:focus-visible, #photo-input:focus-visible + .upload-button { outline: 3px solid #302075; outline-offset: 3px; }
@@ -387,7 +388,16 @@ textarea:focus, .signature-input:focus { border-color: var(--purple); box-shadow
   .site-header { min-height: 65px; }
   .header-message { max-width: 180px; font-size: 11px; text-align: right; }
   .welcome { min-height: 135px; padding: 18px 8px; }
-  .welcome-eyebrow, .welcome-description, .fireworks { display: none; }
+  .welcome-eyebrow, .welcome-description { display: none; }
+  .fireworks { display: block; opacity: .65; }
+  .firework::before {
+    box-shadow: 0 -15px 0 -1px currentColor, 11px -11px 0 -1px currentColor, 15px 0 0 -1px currentColor, 11px 11px 0 -1px currentColor, 0 15px 0 -1px currentColor, -11px 11px 0 -1px currentColor, -15px 0 0 -1px currentColor, -11px -11px 0 -1px currentColor;
+  }
+  .firework-one { top: 34px; left: 3%; }
+  .firework-two { top: 28px; right: 3%; }
+  .firework-three { bottom: 8px; left: 12%; }
+  .firework-four { right: 12%; bottom: 8px; }
+  .firework-star { top: 12px; right: 20%; font-size: 15px; }
   h1 { font-size: clamp(39px, 9vw, 58px); }
   .studio { grid-template-columns: 1fr; border-radius: 18px; }
   .mobile-editor-nav {
@@ -442,6 +452,29 @@ textarea:focus, .signature-input:focus { border-color: var(--purple); box-shadow
   .mobile-step-actions .step-secondary { border: 1px solid #d2dce5; background: #fff; color: #4f5c73; }
   .mobile-step-actions .step-primary { border: 0; background: var(--purple); color: #fff; }
   .mobile-step[data-mobile-step="photo"] .mobile-step-actions { grid-template-columns: 1fr; }
+  .mobile-photo-tools {
+    margin-top: 12px;
+    padding: 11px;
+    display: grid;
+    gap: 10px;
+    border: 1px solid #e1e8ef;
+    border-radius: 10px;
+    background: #f8fbfd;
+  }
+  .mobile-photo-tools[hidden] { display: none; }
+  .mobile-fit-fieldset legend { margin-bottom: 7px; font-size: 11px; }
+  .mobile-photo-tools .photo-fit-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mobile-photo-tools .photo-fit-choice { min-height: 35px; padding-inline: 7px; }
+  .mobile-photo-tools .adjust-photo-button:not([hidden]) { width: 100%; margin: 0; justify-content: center; }
+  .mobile-export-actions {
+    margin-top: 13px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mobile-export-actions .download-button, .mobile-export-actions .share-button { min-height: 43px; padding: 0 8px; font-size: 11px; }
+  .mobile-status-message:not(:empty) { display: block; margin-top: 8px; }
+  .mobile-fallback-whatsapp { margin-top: 5px; }
   .recipient-fieldset .control-hint { display: none; }
   .message-ideas > .ideas-title, .style-options > summary {
     display: flex;
@@ -458,7 +491,11 @@ textarea:focus, .signature-input:focus { border-color: var(--purple); box-shadow
   .message-suggestions { margin-top: 7px; }
   .style-options > summary { padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); }
   .preview-panel { display: none; position: relative; top: auto; padding: 14px 18px 18px; border-top: 1px solid var(--line); border-left: 0; }
-  .studio[data-mobile-step-active="personnaliser"] .preview-panel { display: block; }
+  .studio[data-mobile-step-active="personnaliser"] .preview-panel,
+  .studio.mobile-preview-open .preview-panel { display: block; }
+  .studio[data-mobile-step-active="modeles"] .preview-panel .export-actions { display: none; }
+  .studio[data-mobile-step-active="modeles"] .preview-panel .status-message,
+  .studio[data-mobile-step-active="modeles"] .preview-panel .fallback-whatsapp { display: none; }
   .preview-heading, .preview-stage, .preview-photo-hint, .share-hint { display: none; }
   .adjust-photo-button:not([hidden]) {
     min-height: 38px;
