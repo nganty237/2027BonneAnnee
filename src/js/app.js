@@ -1,7 +1,7 @@
 import { CARD_TEMPLATES, DEFAULT_MESSAGE, DEFAULT_SIGNATURE } from "./templates.js";
 import { drawCard } from "./card-renderer.js";
 import { loadPhotoFile, releasePhoto } from "./photos.js";
-import { downloadCard, prepareWhatsAppLink, shareCard } from "./share.js";
+import { downloadCard, prepareWhatsAppLink, shareCard, supportsFileSharing } from "./share.js";
 
 const canvas = document.querySelector("#card-canvas");
 const photoInput = document.querySelector("#photo-input");
@@ -166,7 +166,23 @@ downloadButton.addEventListener("click", () => {
 shareButton.addEventListener("click", async () => {
   shareButton.disabled = true;
   fallbackWhatsApp.hidden = true;
+  let whatsappWindow = null;
+
+  const finishWhatsAppFallback = () => {
+    prepareWhatsAppLink(fallbackWhatsApp, "Je t’envoie ma carte de vœux 2027 !");
+    if (whatsappWindow && !whatsappWindow.closed) {
+      whatsappWindow.location.href = fallbackWhatsApp.href;
+      setStatus("La carte est téléchargée. Ajoute le PNG au message WhatsApp ouvert.");
+    } else {
+      setStatus("La carte est téléchargée. Ouvre WhatsApp et ajoute le PNG à ton message.");
+    }
+  };
+
   try {
+    if (!supportsFileSharing()) {
+      whatsappWindow = window.open("about:blank", "_blank");
+      if (whatsappWindow) whatsappWindow.opener = null;
+    }
     drawLatestCard();
     const result = await shareCard(canvas, {
       filename: cardFilename(),
@@ -174,20 +190,21 @@ shareButton.addEventListener("click", async () => {
       text: "Une carte faite pour toi.",
     });
     if (result === "shared") {
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       setStatus("Le partage de ta carte est terminé.");
     } else {
-      prepareWhatsAppLink(fallbackWhatsApp, "Je t’envoie ma carte de vœux 2027 !");
-      setStatus("L’image est téléchargée. Tu peux l’ajouter à ton message WhatsApp.");
+      finishWhatsAppFallback();
     }
   } catch (error) {
     if (error.name === "AbortError") {
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       setStatus("Partage annulé. Ta carte est toujours prête.");
     } else {
       try {
         downloadCard(canvas, cardFilename());
-        prepareWhatsAppLink(fallbackWhatsApp, "Je t’envoie ma carte de vœux 2027 !");
-        setStatus("Le partage direct n’est pas disponible. L’image est téléchargée.");
+        finishWhatsAppFallback();
       } catch {
+        if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
         setStatus("La carte n’a pas pu être préparée. Réessaie avec une autre photo.");
       }
     }

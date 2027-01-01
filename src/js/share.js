@@ -23,14 +23,25 @@ export function downloadCard(canvas, filename) {
   saveBlob(canvasToPng(canvas), filename);
 }
 
+export function supportsFileSharing() {
+  if (typeof File !== "function" || !navigator.share || !navigator.canShare) return false;
+  try {
+    const sample = new File([new Blob(["card"])], "voeux-2027.png", { type: "image/png" });
+    return navigator.canShare({ files: [sample] });
+  } catch {
+    return false;
+  }
+}
+
 export async function shareCard(canvas, { filename, title, text }) {
   const blob = canvasToPng(canvas);
-  const file = new File([blob], filename, { type: "image/png" });
 
-  if (navigator.share && navigator.canShare?.({ files: [file] })) {
-    const result = navigator.share({ files: [file], title, text });
-    await result;
-    return "shared";
+  if (typeof File === "function" && navigator.share && navigator.canShare) {
+    const file = new File([blob], filename, { type: "image/png" });
+    if (navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title, text });
+      return "shared";
+    }
   }
 
   saveBlob(blob, filename);
