@@ -1,9 +1,12 @@
 import { CARD_TEMPLATES, DEFAULT_MESSAGE, DEFAULT_SIGNATURE, MESSAGE_SUGGESTIONS, RECIPIENTS } from "./templates.js";
-import { drawCard } from "./card-renderer.js";
+import { drawCard, getPhotoPanRange, getPhotoViewport } from "./card-renderer.js";
 import { loadPhotoFile, releasePhoto } from "./photos.js";
 import { downloadCard, prepareWhatsAppLink, shareCard, supportsFileSharing } from "./share.js";
 
 const canvas = document.querySelector("#card-canvas");
+const previewStage = document.querySelector(".preview-stage");
+const photoDragLayer = document.querySelector("#photo-drag-layer");
+const previewPhotoHint = document.querySelector("#preview-photo-hint");
 const photoInput = document.querySelector("#photo-input");
 const uploadLabel = document.querySelector("#upload-label");
 const clearPhotoButton = document.querySelector("#clear-photo");
@@ -25,6 +28,7 @@ const state = {
   recipientName: "",
   decoration: "none",
   photoFit: "contain",
+  photoPan: { x: 0, y: 0 },
   photo: null,
   message: DEFAULT_MESSAGE,
   signature: DEFAULT_SIGNATURE,
@@ -32,6 +36,7 @@ const state = {
 
 let renderFrame = 0;
 let photoRequest = 0;
+let photoDrag = null;
 
 function setStatus(message) {
   statusMessage.textContent = message;
@@ -46,8 +51,32 @@ function cardFilename() {
   return `voeux-2027-${state.templateId}.png`;
 }
 
+function updatePhotoDragLayer() {
+  if (!state.photo) {
+    photoDragLayer.hidden = true;
+    previewPhotoHint.textContent = "Tu peux aussi cliquer sur l’aperçu pour choisir ou changer ta photo.";
+    return;
+  }
+
+  const viewport = getPhotoViewport(state.templateId, state.format);
+  const stageBounds = previewStage.getBoundingClientRect();
+  const canvasBounds = canvas.getBoundingClientRect();
+  const scaleX = canvasBounds.width / canvas.width;
+  const scaleY = canvasBounds.height / canvas.height;
+  const stageLeft = stageBounds.left + previewStage.clientLeft;
+  const stageTop = stageBounds.top + previewStage.clientTop;
+  photoDragLayer.hidden = false;
+  photoDragLayer.style.left = `${canvasBounds.left - stageLeft + viewport.x * scaleX}px`;
+  photoDragLayer.style.top = `${canvasBounds.top - stageTop + viewport.y * scaleY}px`;
+  photoDragLayer.style.width = `${viewport.width * scaleX}px`;
+  photoDragLayer.style.height = `${viewport.height * scaleY}px`;
+  photoDragLayer.style.transform = `rotate(${viewport.rotation}rad)`;
+  previewPhotoHint.textContent = "Glisse la photo pour l’ajuster. Les flèches du clavier fonctionnent aussi.";
+}
+
 function drawLatestCard() {
   drawCard(canvas, state);
+  updatePhotoDragLayer();
 }
 
 function queueDraw({ animate = false } = {}) {
@@ -128,6 +157,7 @@ function selectFormat(button) {
 
 function selectPhotoFit(button) {
   state.photoFit = button.dataset.photoFit;
+  state.photoPan = { x: 0, y: 0 };
   document.querySelectorAll(".photo-fit-choice").forEach((choice) => {
     const selected = choice === button;
     choice.classList.toggle("is-selected", selected);
@@ -172,17 +202,87 @@ function openPhotoPicker() {
   photoInput.click();
 }
 
+function clampPhotoPan(value) {
+  return Math.max(-1, Math.min(1, value));
+}
+
 photoInput.addEventListener("click", () => {
   photoInput.value = "";
 });
 
 canvas.addEventListener("click", openPhotoPicker);
 canvas.addEventListener("keydown", (event) => {
+  const directions = {
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+  };
+  if (state.photo && directions[event.key]) {
+    event.preventDefault();
+    const [xDirection, yDirection] = directions[event.key];
+    const range = getPhotoPanRange(state.photo, state.templateId, state.format, state.photoFit);
+    const step = event.shiftKey ? .24 : .08;
+    state.photoPan = {
+      x: range.x ? clampPhotoPan(state.photoPan.x + xDirection * step) : state.photoPan.x,
+      y: range.y ? clampPhotoPan(state.photoPan.y + yDirection * step) : state.photoPan.y,
+    };
+    clearShareFallback();
+    queueDraw();
+    setStatus("Cadrage ajusté.");
+    return;
+  }
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
     openPhotoPicker();
   }
 });
+
+photoDragLayer.addEventListener("pointerdown", (event) => {
+  if (!state.photo || event.button !== 0) return;
+  const range = getPhotoPanRange(state.photo, state.templateId, state.format, state.photoFit);
+  photoDrag = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    startPan: { ...state.photoPan },
+    range,
+    moved: false,
+  };
+  photoDragLayer.setPointerCapture(event.pointerId);
+  event.preventDefault();
+});
+
+photoDragLayer.addEventListener("pointermove", (event) => {
+  if (!photoDrag || photoDrag.pointerId !== event.pointerId) return;
+  const canvasBounds = canvas.getBoundingClientRect();
+  const deltaX = (event.clientX - photoDrag.startX) * canvas.width / canvasBounds.width;
+  const deltaY = (event.clientY - photoDrag.startY) * canvas.height / canvasBounds.height;
+  const nextPan = {
+    x: photoDrag.range.x ? clampPhotoPan(photoDrag.startPan.x + deltaX / photoDrag.range.x) : photoDrag.startPan.x,
+    y: photoDrag.range.y ? clampPhotoPan(photoDrag.startPan.y + deltaY / photoDrag.range.y) : photoDrag.startPan.y,
+  };
+  if (Math.abs(nextPan.x - photoDrag.startPan.x) < .004 && Math.abs(nextPan.y - photoDrag.startPan.y) < .004) return;
+  if (!photoDrag.moved) clearShareFallback();
+  photoDrag.moved = true;
+  state.photoPan = nextPan;
+  queueDraw();
+  event.preventDefault();
+});
+
+photoDragLayer.addEventListener("pointerup", (event) => {
+  if (!photoDrag || photoDrag.pointerId !== event.pointerId) return;
+  const didMove = photoDrag.moved;
+  photoDrag = null;
+  if (didMove) setStatus("Cadrage ajusté.");
+  else openPhotoPicker();
+});
+
+photoDragLayer.addEventListener("pointercancel", () => {
+  photoDrag = null;
+});
+
+window.addEventListener("resize", updatePhotoDragLayer);
 
 recipientNameInput.addEventListener("input", () => {
   state.recipientName = recipientNameInput.value;
@@ -214,6 +314,7 @@ photoInput.addEventListener("change", async () => {
     }
     releasePhoto(state.photo);
     state.photo = photo;
+    state.photoPan = { x: 0, y: 0 };
     uploadLabel.textContent = file.name.length > 23 ? `${file.name.slice(0, 20)}…` : file.name;
     clearPhotoButton.hidden = false;
     fallbackWhatsApp.hidden = true;
@@ -230,6 +331,7 @@ clearPhotoButton.addEventListener("click", () => {
   photoRequest += 1;
   releasePhoto(state.photo);
   state.photo = null;
+  state.photoPan = { x: 0, y: 0 };
   photoInput.value = "";
   uploadLabel.textContent = "Choisir une photo";
   clearPhotoButton.hidden = true;

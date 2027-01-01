@@ -298,6 +298,7 @@ textarea:focus, .signature-input:focus { border-color: var(--purple); box-shadow
 .live-status { display: inline-flex; align-items: center; gap: 7px; color: #66748a; font-size: 11px; white-space: nowrap; }
 .live-status span { width: 8px; height: 8px; border-radius: 50%; background: #25ae7e; box-shadow: 0 0 0 4px rgba(37, 174, 126, .12); }
 .preview-stage {
+  position: relative;
   min-height: 440px;
   padding: 20px;
   display: flex;
@@ -311,6 +312,9 @@ textarea:focus, .signature-input:focus { border-color: var(--purple); box-shadow
   background-size: 18px 18px;
 }
 #card-canvas { display: block; width: min(100%, 330px); height: auto; aspect-ratio: 4 / 5; border-radius: 5px; background: var(--paper); box-shadow: 0 12px 30px rgba(27, 40, 73, .2); cursor: pointer; transition: transform 180ms ease, opacity 180ms ease, box-shadow 180ms ease; }
+.photo-drag-layer { position: absolute; z-index: 2; border-radius: 5px; background: transparent; cursor: grab; touch-action: none; user-select: none; }
+.photo-drag-layer:active { cursor: grabbing; }
+.photo-drag-layer[hidden] { display: none; }
 #card-canvas:hover { box-shadow: 0 14px 34px rgba(27, 40, 73, .25), 0 0 0 3px rgba(90, 32, 207, .18); }
 #card-canvas:focus-visible { outline: 3px solid var(--purple); outline-offset: 4px; }
 #card-canvas.is-story { width: min(100%, 250px); aspect-ratio: 9 / 16; }

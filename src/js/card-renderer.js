@@ -45,7 +45,7 @@ function drawSparkle(ctx, x, y, size, color) {
   ctx.restore();
 }
 
-function drawPhotoContent(ctx, photo, x, y, width, height, background, photoFit) {
+function drawPhotoContent(ctx, photo, x, y, width, height, background, photoFit, photoPan) {
   ctx.fillStyle = background;
   ctx.fillRect(x, y, width, height);
   if (!photo) {
@@ -72,11 +72,15 @@ function drawPhotoContent(ctx, photo, x, y, width, height, background, photoFit)
     : Math.min(width / photoWidth, height / photoHeight);
   const renderedWidth = photoWidth * scale;
   const renderedHeight = photoHeight * scale;
+  const panX = Math.max(-1, Math.min(1, photoPan?.x || 0));
+  const panY = Math.max(-1, Math.min(1, photoPan?.y || 0));
+  const drawX = x + (width - renderedWidth) / 2 + (Math.abs(width - renderedWidth) / 2) * panX;
+  const drawY = y + (height - renderedHeight) / 2 + (Math.abs(height - renderedHeight) / 2) * panY;
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, width, height);
   ctx.clip();
-  ctx.drawImage(photo, x + (width - renderedWidth) / 2, y + (height - renderedHeight) / 2, renderedWidth, renderedHeight);
+  ctx.drawImage(photo, drawX, drawY, renderedWidth, renderedHeight);
   ctx.restore();
 }
 
@@ -135,7 +139,7 @@ function drawPhotoFrame(ctx, photo, x, y, width, height, options) {
   drawPhotoFrameDetails(ctx, x, y, width, height, radius, options.recipient);
   roundedRect(ctx, x + inset, y + inset, width - inset * 2, height - inset * 2, Math.max(2, radius - inset / 2));
   ctx.clip();
-  drawPhotoContent(ctx, photo, x + inset, y + inset, width - inset * 2, height - inset * 2, fill, options.photoFit);
+  drawPhotoContent(ctx, photo, x + inset, y + inset, width - inset * 2, height - inset * 2, fill, options.photoFit, options.photoPan);
   ctx.restore();
 }
 
@@ -196,7 +200,45 @@ function drawSignature(ctx, signature, width, height, color) {
   ctx.fillText(signature ? "— " + signature : "— Avec affection", width / 2, height - 48, width - 130);
 }
 
-function drawEclat(ctx, photo, message, signature, recipientName, recipient, photoFit, width, height, story) {
+function getPhotoFrameGeometry(templateId, width, story) {
+  if (templateId === "eclat") {
+    return { x: 104, y: story ? 440 : 330, width: width - 208, height: story ? 840 : 565, inset: 17, rotation: 0 };
+  }
+  if (templateId === "instants") {
+    return { x: (width - 828) / 2, y: story ? 445 : 335, width: 828, height: story ? 830 : 570, inset: 18, rotation: -.012 };
+  }
+  if (templateId === "lumiere") {
+    return { x: 115, y: story ? 450 : 345, width: width - 230, height: story ? 820 : 565, inset: 18, rotation: 0 };
+  }
+  return { x: 112, y: story ? 450 : 350, width: width - 224, height: story ? 820 : 560, inset: 18, rotation: 0 };
+}
+
+export function getPhotoViewport(templateId, format) {
+  const frame = getPhotoFrameGeometry(templateId, 1080, format === "story");
+  return {
+    x: frame.x + frame.inset,
+    y: frame.y + frame.inset,
+    width: frame.width - frame.inset * 2,
+    height: frame.height - frame.inset * 2,
+    rotation: frame.rotation,
+  };
+}
+
+export function getPhotoPanRange(photo, templateId, format, photoFit) {
+  if (!photo) return { x: 0, y: 0 };
+  const viewport = getPhotoViewport(templateId, format);
+  const photoWidth = photo.naturalWidth || photo.width;
+  const photoHeight = photo.naturalHeight || photo.height;
+  const scale = photoFit === "cover"
+    ? Math.max(viewport.width / photoWidth, viewport.height / photoHeight)
+    : Math.min(viewport.width / photoWidth, viewport.height / photoHeight);
+  return {
+    x: Math.abs(viewport.width - photoWidth * scale) / 2,
+    y: Math.abs(viewport.height - photoHeight * scale) / 2,
+  };
+}
+
+function drawEclat(ctx, photo, message, signature, recipientName, recipient, photoFit, photoPan, width, height, story) {
   const background = ctx.createLinearGradient(0, 0, width, height);
   background.addColorStop(0, "#672ed8");
   background.addColorStop(1, "#35108e");
@@ -207,14 +249,13 @@ function drawEclat(ctx, photo, message, signature, recipientName, recipient, pho
   drawSparkle(ctx, 170, story ? 1285 : 1080, 19, BRAND.gold);
   drawSparkle(ctx, width - 168, story ? 1300 : 1085, 16, BRAND.sky);
   drawHeading(ctx, width, BRAND.paper, BRAND.gold, story ? 125 : 110, recipientName);
-  const photoY = story ? 440 : 330;
-  const photoHeight = story ? 840 : 565;
-  drawPhotoFrame(ctx, photo, 104, photoY, width - 208, photoHeight, { border: BRAND.gold, fill: "#fff6de", inset: 17, radius: 22, photoFit, recipient });
+  const frame = getPhotoFrameGeometry("eclat", width, story);
+  drawPhotoFrame(ctx, photo, frame.x, frame.y, frame.width, frame.height, { border: BRAND.gold, fill: "#fff6de", inset: frame.inset, radius: 22, photoFit, photoPan, recipient });
   drawMessage(ctx, message, width / 2, story ? 1360 : 940, width - 180, BRAND.paper);
   drawSignature(ctx, signature, width, height, BRAND.paper);
 }
 
-function drawInstants(ctx, photo, message, signature, recipientName, recipient, photoFit, width, height, story) {
+function drawInstants(ctx, photo, message, signature, recipientName, recipient, photoFit, photoPan, width, height, story) {
   ctx.fillStyle = "#fff1df";
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = "#f7d3bd";
@@ -224,18 +265,17 @@ function drawInstants(ctx, photo, message, signature, recipientName, recipient, 
   drawSparkle(ctx, 135, story ? 1290 : 925, 20, BRAND.purple);
   drawSparkle(ctx, width - 132, story ? 1280 : 920, 18, BRAND.gold);
   drawHeading(ctx, width, "#ec6b65", BRAND.purple, story ? 135 : 118, recipientName);
-  const photoY = story ? 445 : 335;
-  const photoHeight = story ? 830 : 570;
+  const frame = getPhotoFrameGeometry("instants", width, story);
   ctx.save();
-  ctx.translate(width / 2, photoY + photoHeight / 2);
-  ctx.rotate(-.012);
-  drawPhotoFrame(ctx, photo, -414, -photoHeight / 2, 828, photoHeight, { border: "#fff", fill: "#ffdcc9", inset: 18, radius: 12, photoFit, recipient });
+  ctx.translate(frame.x + frame.width / 2, frame.y + frame.height / 2);
+  ctx.rotate(frame.rotation);
+  drawPhotoFrame(ctx, photo, -frame.width / 2, -frame.height / 2, frame.width, frame.height, { border: "#fff", fill: "#ffdcc9", inset: frame.inset, radius: 12, photoFit, photoPan, recipient });
   ctx.restore();
   drawMessage(ctx, message, width / 2, story ? 1350 : 940, width - 190, BRAND.ink);
   drawSignature(ctx, signature, width, height, "#e76763");
 }
 
-function drawNouveauJour(ctx, photo, message, signature, recipientName, recipient, photoFit, width, height, story) {
+function drawNouveauJour(ctx, photo, message, signature, recipientName, recipient, photoFit, photoPan, width, height, story) {
   ctx.fillStyle = BRAND.sky;
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = "rgba(255,255,255,.25)";
@@ -255,14 +295,13 @@ function drawNouveauJour(ctx, photo, message, signature, recipientName, recipien
   ctx.fillStyle = BRAND.purpleDark;
   ctx.font = "italic 34px Georgia, \"Times New Roman\", serif";
   ctx.fillText("un nouveau départ", width / 2, story ? 328 : 285);
-  const photoY = story ? 450 : 350;
-  const photoHeight = story ? 820 : 560;
-  drawPhotoFrame(ctx, photo, 112, photoY, width - 224, photoHeight, { border: BRAND.paper, fill: "#e8f5fb", inset: 18, radius: 17, photoFit, recipient });
+  const frame = getPhotoFrameGeometry("nouveau-jour", width, story);
+  drawPhotoFrame(ctx, photo, frame.x, frame.y, frame.width, frame.height, { border: BRAND.paper, fill: "#e8f5fb", inset: frame.inset, radius: 17, photoFit, photoPan, recipient });
   drawMessage(ctx, message, width / 2, story ? 1360 : 930, width - 190, BRAND.ink);
   drawSignature(ctx, signature, width, height, BRAND.purpleDark);
 }
 
-function drawLumiere(ctx, photo, message, signature, recipientName, recipient, photoFit, width, height, story) {
+function drawLumiere(ctx, photo, message, signature, recipientName, recipient, photoFit, photoPan, width, height, story) {
   ctx.fillStyle = "#f5dce8";
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = "#fee8c5";
@@ -274,9 +313,8 @@ function drawLumiere(ctx, photo, message, signature, recipientName, recipient, p
   drawSparkle(ctx, 165, story ? 1290 : 930, 18, BRAND.pink);
   drawSparkle(ctx, width - 160, story ? 1300 : 925, 20, BRAND.gold);
   drawHeading(ctx, width, "#48227c", "#d95c7a", story ? 132 : 112, recipientName);
-  const photoY = story ? 450 : 345;
-  const photoHeight = story ? 820 : 565;
-  drawPhotoFrame(ctx, photo, 115, photoY, width - 230, photoHeight, { border: "#fff", fill: "#fff8ef", inset: 18, radius: 28, photoFit, recipient });
+  const frame = getPhotoFrameGeometry("lumiere", width, story);
+  drawPhotoFrame(ctx, photo, frame.x, frame.y, frame.width, frame.height, { border: "#fff", fill: "#fff8ef", inset: frame.inset, radius: 28, photoFit, photoPan, recipient });
   drawMessage(ctx, message, width / 2, story ? 1360 : 935, width - 185, "#40264f");
   drawSignature(ctx, signature, width, height, "#d95c7a");
 }
@@ -325,7 +363,7 @@ function drawDecoration(ctx, decoration, width, height, story) {
   drawSparkle(ctx, width / 2, height - 145, 13, BRAND.gold);
 }
 
-export function drawCard(canvas, { templateId, format, photo, message, signature, recipient, recipientName, decoration, photoFit }) {
+export function drawCard(canvas, { templateId, format, photo, message, signature, recipient, recipientName, decoration, photoFit, photoPan }) {
   const width = 1080;
   const height = format === "story" ? 1920 : 1350;
   if (canvas.width !== width || canvas.height !== height) {
@@ -342,6 +380,6 @@ export function drawCard(canvas, { templateId, format, photo, message, signature
     "nouveau-jour": drawNouveauJour,
     lumiere: drawLumiere,
   };
-  (renderers[templateId] || drawNouveauJour)(ctx, photo, message, signature, recipientName, recipient, photoFit, width, height, story);
+  (renderers[templateId] || drawNouveauJour)(ctx, photo, message, signature, recipientName, recipient, photoFit, photoPan, width, height, story);
   drawDecoration(ctx, decoration, width, height, story);
 }

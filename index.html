@@ -144,9 +144,10 @@
           </div>
 
           <div class="preview-stage">
-            <canvas id="card-canvas" width="1080" height="1350" role="button" tabindex="0" aria-label="Choisir ou remplacer la photo depuis l’aperçu de ta carte"></canvas>
+            <canvas id="card-canvas" width="1080" height="1350" role="button" tabindex="0" aria-label="Aperçu de la carte. Entrée pour choisir ou remplacer la photo, flèches pour la déplacer."></canvas>
+            <div class="photo-drag-layer" id="photo-drag-layer" aria-hidden="true" hidden></div>
           </div>
-          <p class="preview-photo-hint">Tu peux aussi cliquer sur l’aperçu pour choisir ou changer ta photo.</p>
+          <p class="preview-photo-hint" id="preview-photo-hint">Tu peux aussi cliquer sur l’aperçu pour choisir ou changer ta photo.</p>
 
           <div class="export-actions">
             <button class="download-button" id="download-button" type="button">
