@@ -7,6 +7,10 @@ const canvas = document.querySelector("#card-canvas");
 const previewStage = document.querySelector(".preview-stage");
 const photoDragLayer = document.querySelector("#photo-drag-layer");
 const previewPhotoHint = document.querySelector("#preview-photo-hint");
+const templateGrid = document.querySelector(".template-grid");
+const templatePreviewCanvases = [...document.querySelectorAll("[data-template-preview]")];
+const templatePreviewSource = document.createElement("canvas");
+const mobileCarouselQuery = window.matchMedia("(max-width: 760px)");
 const photoInput = document.querySelector("#photo-input");
 const uploadLabel = document.querySelector("#upload-label");
 const clearPhotoButton = document.querySelector("#clear-photo");
@@ -37,6 +41,21 @@ const state = {
 let renderFrame = 0;
 let photoRequest = 0;
 let photoDrag = null;
+let templateScrollTimer = 0;
+const visibleTemplatePreviews = new Set();
+
+const templatePreviewObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= .15) {
+          visibleTemplatePreviews.add(entry.target);
+          drawTemplatePreview(entry.target);
+        } else {
+          visibleTemplatePreviews.delete(entry.target);
+        }
+      });
+    }, { root: templateGrid, threshold: [.15] })
+  : null;
 
 function setStatus(message) {
   statusMessage.textContent = message;
@@ -77,6 +96,83 @@ function updatePhotoDragLayer() {
 function drawLatestCard() {
   drawCard(canvas, state);
   updatePhotoDragLayer();
+  if (!photoDrag) drawVisibleTemplatePreviews();
+}
+
+function drawTemplatePreview(previewCanvas) {
+  if (!mobileCarouselQuery.matches) return;
+
+  const height = state.format === "story" ? 640 : 450;
+  if (previewCanvas.width !== 360 || previewCanvas.height !== height) {
+    previewCanvas.width = 360;
+    previewCanvas.height = height;
+  }
+  previewCanvas.classList.toggle("is-story", state.format === "story");
+  drawCard(templatePreviewSource, { ...state, templateId: previewCanvas.dataset.templatePreview });
+  const context = previewCanvas.getContext("2d");
+  context.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+  context.drawImage(templatePreviewSource, 0, 0, previewCanvas.width, previewCanvas.height);
+}
+
+function drawVisibleTemplatePreviews() {
+  if (!mobileCarouselQuery.matches) return;
+  if (!templatePreviewObserver) {
+    templatePreviewCanvases.forEach(drawTemplatePreview);
+    return;
+  }
+  visibleTemplatePreviews.forEach(drawTemplatePreview);
+}
+
+function centerTemplateChoice(button, behavior = "smooth") {
+  if (!mobileCarouselQuery.matches) return;
+  const trackBounds = templateGrid.getBoundingClientRect();
+  const buttonBounds = button.getBoundingClientRect();
+  const buttonLeft = templateGrid.scrollLeft + buttonBounds.left - trackBounds.left;
+  const left = buttonLeft - (templateGrid.clientWidth - button.clientWidth) / 2;
+  templateGrid.scrollTo({ left, behavior });
+}
+
+function getCenteredTemplateChoice() {
+  const center = templateGrid.getBoundingClientRect().left + templateGrid.clientWidth / 2;
+  return [...document.querySelectorAll(".template-choice")].reduce((closest, button) => {
+    const bounds = button.getBoundingClientRect();
+    const distance = Math.abs(bounds.left + bounds.width / 2 - center);
+    return !closest || distance < closest.distance ? { button, distance } : closest;
+  }, null)?.button;
+}
+
+function setupTemplateCarousel() {
+  if (templatePreviewObserver) templatePreviewCanvases.forEach((preview) => templatePreviewObserver.observe(preview));
+  if (mobileCarouselQuery.matches) {
+    const selected = document.querySelector(".template-choice.is-selected");
+    if (selected) centerTemplateChoice(selected, "auto");
+  }
+
+  templateGrid.addEventListener("scroll", () => {
+    if (!mobileCarouselQuery.matches) return;
+    window.clearTimeout(templateScrollTimer);
+    templateScrollTimer = window.setTimeout(() => {
+      const centeredChoice = getCenteredTemplateChoice();
+      if (centeredChoice && centeredChoice.dataset.template !== state.templateId) {
+        selectTemplate(centeredChoice, { centerInCarousel: false });
+      }
+    }, 120);
+  }, { passive: true });
+
+  const refreshCarousel = () => {
+    if (!mobileCarouselQuery.matches) {
+      visibleTemplatePreviews.clear();
+      return;
+    }
+    const selected = document.querySelector(".template-choice.is-selected");
+    if (selected) centerTemplateChoice(selected, "auto");
+    drawVisibleTemplatePreviews();
+  };
+  if (typeof mobileCarouselQuery.addEventListener === "function") {
+    mobileCarouselQuery.addEventListener("change", refreshCarousel);
+  } else {
+    mobileCarouselQuery.addListener(refreshCarousel);
+  }
 }
 
 function queueDraw({ animate = false } = {}) {
@@ -121,13 +217,19 @@ function updateMessageSuggestions() {
   });
 }
 
-function selectTemplate(button) {
+function selectTemplate(button, { centerInCarousel = true } = {}) {
   state.templateId = button.dataset.template;
   document.querySelectorAll(".template-choice").forEach((choice) => {
     const selected = choice === button;
     choice.classList.toggle("is-selected", selected);
     choice.setAttribute("aria-pressed", String(selected));
   });
+  const selectedPreview = button.querySelector("[data-template-preview]");
+  if (selectedPreview && mobileCarouselQuery.matches) {
+    visibleTemplatePreviews.add(selectedPreview);
+    drawTemplatePreview(selectedPreview);
+  }
+  if (centerInCarousel) centerTemplateChoice(button);
   clearShareFallback();
   queueDraw({ animate: true });
 }
@@ -180,6 +282,18 @@ function selectDecoration(button) {
 
 document.querySelectorAll(".template-choice").forEach((button) => {
   button.addEventListener("click", () => selectTemplate(button));
+});
+
+templateGrid.addEventListener("keydown", (event) => {
+  if (!mobileCarouselQuery.matches || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  const choices = [...document.querySelectorAll(".template-choice")];
+  const currentIndex = choices.indexOf(document.activeElement.closest(".template-choice"));
+  const direction = event.key === "ArrowRight" ? 1 : -1;
+  const nextChoice = choices[currentIndex + direction];
+  if (!nextChoice) return;
+  event.preventDefault();
+  nextChoice.focus();
+  selectTemplate(nextChoice);
 });
 
 document.querySelectorAll(".recipient-choice").forEach((button) => {
@@ -274,12 +388,16 @@ photoDragLayer.addEventListener("pointerup", (event) => {
   if (!photoDrag || photoDrag.pointerId !== event.pointerId) return;
   const didMove = photoDrag.moved;
   photoDrag = null;
-  if (didMove) setStatus("Cadrage ajusté.");
+  if (didMove) {
+    drawVisibleTemplatePreviews();
+    setStatus("Cadrage ajusté.");
+  }
   else openPhotoPicker();
 });
 
 photoDragLayer.addEventListener("pointercancel", () => {
   photoDrag = null;
+  drawVisibleTemplatePreviews();
 });
 
 window.addEventListener("resize", updatePhotoDragLayer);
@@ -424,5 +542,6 @@ shareButton.addEventListener("click", async () => {
 
 updateMessageCount();
 updateMessageSuggestions();
+setupTemplateCarousel();
 drawLatestCard();
 document.fonts.ready.then(drawLatestCard);

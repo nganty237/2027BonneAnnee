@@ -35,6 +35,16 @@
         </div>
       </section>
 
+      <nav class="mobile-editor-nav" aria-label="Navigation de l’atelier">
+        <a href="#modeles">Modèles</a>
+        <a href="#destinataire">Pour qui</a>
+        <a href="#photo">Photo</a>
+        <a href="#message">Message</a>
+        <a href="#decoration">Déco</a>
+        <a href="#format">Format</a>
+        <a href="#apercu">Aperçu</a>
+      </nav>
+
       <section class="studio" id="atelier" aria-label="Créateur de carte de vœux">
         <div class="editor-panel">
           <div class="panel-heading">
@@ -45,29 +55,34 @@
             <span class="free-note">Gratuit<br />sans compte</span>
           </div>
 
-          <fieldset class="template-fieldset">
+          <fieldset class="template-fieldset" id="modeles" tabindex="-1">
             <legend>Choisis un modèle</legend>
-            <div class="template-grid" role="group" aria-label="Modèle de carte">
+            <div class="template-grid" role="group" aria-label="Modèles de carte, glisse pour les parcourir" aria-roledescription="carrousel">
               <button class="template-choice" type="button" data-template="eclat" aria-pressed="false">
                 <span class="template-thumb thumb-eclat" aria-hidden="true"><i class="thumb-year">27</i><i class="thumb-photo"></i><i class="thumb-burst"></i></span>
+                <canvas class="template-preview-canvas" data-template-preview="eclat" width="360" height="450" aria-hidden="true"></canvas>
                 <span class="choice-copy"><strong>Éclat</strong><small>Une année qui brille</small></span>
               </button>
               <button class="template-choice" type="button" data-template="instants" aria-pressed="false">
                 <span class="template-thumb thumb-instants" aria-hidden="true"><i class="thumb-year">27</i><i class="thumb-photo"></i><i class="thumb-sun"></i></span>
+                <canvas class="template-preview-canvas" data-template-preview="instants" width="360" height="450" aria-hidden="true"></canvas>
                 <span class="choice-copy"><strong>Instants</strong><small>Un souvenir à partager</small></span>
               </button>
               <button class="template-choice is-selected" type="button" data-template="nouveau-jour" aria-pressed="true">
                 <span class="template-thumb thumb-nouveau" aria-hidden="true"><i class="thumb-year">27</i><i class="thumb-photo"></i><i class="thumb-sun"></i></span>
+                <canvas class="template-preview-canvas" data-template-preview="nouveau-jour" width="360" height="450" aria-hidden="true"></canvas>
                 <span class="choice-copy"><strong>Nouveau jour</strong><small>Tout est à venir</small></span>
               </button>
               <button class="template-choice" type="button" data-template="lumiere" aria-pressed="false">
                 <span class="template-thumb thumb-lumiere" aria-hidden="true"><i class="thumb-year">27</i><i class="thumb-photo"></i><i class="thumb-sparkle">✦</i></span>
+                <canvas class="template-preview-canvas" data-template-preview="lumiere" width="360" height="450" aria-hidden="true"></canvas>
                 <span class="choice-copy"><strong>Lumière</strong><small>Des vœux tout doux</small></span>
               </button>
             </div>
+            <p class="template-carousel-hint">Glisse les cartes pour comparer les modèles.</p>
           </fieldset>
 
-          <fieldset class="control-section recipient-fieldset">
+          <fieldset class="control-section recipient-fieldset" id="destinataire" tabindex="-1">
             <legend>Pour qui est ta carte ?</legend>
             <div class="recipient-options" role="group" aria-label="Destinataire">
               <button type="button" class="recipient-choice" data-recipient="love" aria-pressed="false">Mon amour</button>
@@ -80,7 +95,7 @@
             <p class="control-hint">Les idées de message et le cadre s’adaptent à ton choix.</p>
           </fieldset>
 
-          <section class="control-section photo-section" aria-labelledby="photo-label">
+          <section class="control-section photo-section" id="photo" aria-labelledby="photo-label" tabindex="-1">
             <div class="section-title-row">
               <h3 id="photo-label">Ajoute ta photo</h3>
               <span class="optional-note">Facultatif</span>
@@ -103,7 +118,7 @@
             </div>
           </section>
 
-          <section class="control-section message-section" aria-labelledby="message-label">
+          <section class="control-section message-section" id="message" aria-labelledby="message-label" tabindex="-1">
             <label class="field-label" id="message-label" for="message-input">Écris ton message</label>
             <textarea id="message-input" maxlength="100" rows="3">Que 2027 t’apporte le meilleur.</textarea>
             <div class="message-ideas">
@@ -115,7 +130,7 @@
             <input class="signature-input" id="signature-input" type="text" maxlength="30" value="Avec affection" />
           </section>
 
-          <fieldset class="format-fieldset decoration-fieldset">
+          <fieldset class="format-fieldset decoration-fieldset" id="decoration" tabindex="-1">
             <legend>Ajoute une petite déco</legend>
             <div class="decoration-options" role="group" aria-label="Décoration de la carte">
               <button type="button" class="decoration-choice is-selected" data-decoration="none" aria-pressed="true">Aucune</button>
@@ -125,7 +140,7 @@
             </div>
           </fieldset>
 
-          <fieldset class="format-fieldset">
+          <fieldset class="format-fieldset" id="format" tabindex="-1">
             <legend>Format de la carte</legend>
             <div class="format-options" role="group" aria-label="Format de la carte">
               <button type="button" class="format-choice is-selected" data-format="portrait" aria-pressed="true">Portrait <span>4:5</span></button>
@@ -134,7 +149,7 @@
           </fieldset>
         </div>
 
-        <section class="preview-panel" aria-labelledby="preview-title">
+        <section class="preview-panel" id="apercu" aria-labelledby="preview-title" tabindex="-1">
           <div class="preview-heading">
             <div>
               <p class="eyebrow">Presque prêt à envoyer</p>
