@@ -67,6 +67,18 @@
             </div>
           </fieldset>
 
+          <fieldset class="control-section recipient-fieldset">
+            <legend>Pour qui est ta carte ?</legend>
+            <div class="recipient-options" role="group" aria-label="Destinataire">
+              <button type="button" class="recipient-choice" data-recipient="love" aria-pressed="false">Mon amour</button>
+              <button type="button" class="recipient-choice is-selected" data-recipient="family" aria-pressed="true">Famille</button>
+              <button type="button" class="recipient-choice" data-recipient="friend" aria-pressed="false">Ami(e)</button>
+              <button type="button" class="recipient-choice" data-recipient="colleague" aria-pressed="false">Collègue</button>
+            </div>
+            <label class="field-label recipient-name-label" for="recipient-name">Son prénom <span>(facultatif)</span></label>
+            <input class="signature-input" id="recipient-name" type="text" maxlength="24" autocomplete="given-name" placeholder="Ex. Sarah" />
+          </fieldset>
+
           <section class="control-section photo-section" aria-labelledby="photo-label">
             <div class="section-title-row">
               <h3 id="photo-label">Ajoute ta photo</h3>
@@ -81,15 +93,36 @@
               <button class="clear-photo" id="clear-photo" type="button" hidden>Retirer</button>
             </div>
             <p class="control-hint" id="photo-help">Jusqu’à 20 Mo. Ta photo reste sur ton appareil.</p>
+            <div class="photo-fit-control">
+              <span class="field-label">Cadrage de la photo</span>
+              <div class="photo-fit-options" role="group" aria-label="Cadrage de la photo">
+                <button type="button" class="photo-fit-choice is-selected" data-photo-fit="contain" aria-pressed="true">Photo entière</button>
+                <button type="button" class="photo-fit-choice" data-photo-fit="cover" aria-pressed="false">Remplir le cadre</button>
+              </div>
+            </div>
           </section>
 
           <section class="control-section message-section" aria-labelledby="message-label">
             <label class="field-label" id="message-label" for="message-input">Écris ton message</label>
             <textarea id="message-input" maxlength="100" rows="3">Que 2027 t’apporte le meilleur.</textarea>
+            <div class="message-ideas">
+              <p class="ideas-title" id="ideas-title">Quelques idées pour ta famille</p>
+              <div class="message-suggestions" id="message-suggestions" role="group" aria-labelledby="ideas-title"></div>
+            </div>
             <div class="field-meta"><span>Tu peux le modifier comme tu veux.</span><span id="message-count">0 / 100</span></div>
             <label class="field-label signature-label" for="signature-input">Signé</label>
             <input class="signature-input" id="signature-input" type="text" maxlength="30" value="Avec affection" />
           </section>
+
+          <fieldset class="format-fieldset decoration-fieldset">
+            <legend>Ajoute une petite déco</legend>
+            <div class="decoration-options" role="group" aria-label="Décoration de la carte">
+              <button type="button" class="decoration-choice is-selected" data-decoration="none" aria-pressed="true">Aucune</button>
+              <button type="button" class="decoration-choice" data-decoration="hearts" aria-pressed="false">Cœurs <span aria-hidden="true">♥</span></button>
+              <button type="button" class="decoration-choice" data-decoration="stars" aria-pressed="false">Étoiles <span aria-hidden="true">✦</span></button>
+              <button type="button" class="decoration-choice" data-decoration="confetti" aria-pressed="false">Confettis</button>
+            </div>
+          </fieldset>
 
           <fieldset class="format-fieldset">
             <legend>Format de la carte</legend>
@@ -110,8 +143,9 @@
           </div>
 
           <div class="preview-stage">
-            <canvas id="card-canvas" width="1080" height="1350" role="img" aria-label="Aperçu de ta carte de vœux 2027"></canvas>
+            <canvas id="card-canvas" width="1080" height="1350" role="button" tabindex="0" aria-label="Choisir ou remplacer la photo depuis l’aperçu de ta carte"></canvas>
           </div>
+          <p class="preview-photo-hint">Tu peux aussi cliquer sur l’aperçu pour choisir ou changer ta photo.</p>
 
           <div class="export-actions">
             <button class="download-button" id="download-button" type="button">

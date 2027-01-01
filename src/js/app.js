@@ -1,4 +1,4 @@
-import { CARD_TEMPLATES, DEFAULT_MESSAGE, DEFAULT_SIGNATURE } from "./templates.js";
+import { CARD_TEMPLATES, DEFAULT_MESSAGE, DEFAULT_SIGNATURE, MESSAGE_SUGGESTIONS, RECIPIENTS } from "./templates.js";
 import { drawCard } from "./card-renderer.js";
 import { loadPhotoFile, releasePhoto } from "./photos.js";
 import { downloadCard, prepareWhatsAppLink, shareCard, supportsFileSharing } from "./share.js";
@@ -8,6 +8,9 @@ const photoInput = document.querySelector("#photo-input");
 const uploadLabel = document.querySelector("#upload-label");
 const clearPhotoButton = document.querySelector("#clear-photo");
 const messageInput = document.querySelector("#message-input");
+const recipientNameInput = document.querySelector("#recipient-name");
+const messageSuggestions = document.querySelector("#message-suggestions");
+const ideasTitle = document.querySelector("#ideas-title");
 const signatureInput = document.querySelector("#signature-input");
 const messageCount = document.querySelector("#message-count");
 const statusMessage = document.querySelector("#status-message");
@@ -18,6 +21,10 @@ const shareButton = document.querySelector("#share-button");
 const state = {
   templateId: "nouveau-jour",
   format: "portrait",
+  recipient: "family",
+  recipientName: "",
+  decoration: "none",
+  photoFit: "contain",
   photo: null,
   message: DEFAULT_MESSAGE,
   signature: DEFAULT_SIGNATURE,
@@ -57,6 +64,34 @@ function updateMessageCount() {
   messageCount.textContent = `${messageInput.value.length} / ${messageInput.maxLength}`;
 }
 
+function updateMessageSuggestions() {
+  const recipient = RECIPIENTS.find((item) => item.id === state.recipient) || RECIPIENTS[0];
+  ideasTitle.textContent = `Quelques idées pour ${recipient.suggestionLabel}`;
+  messageSuggestions.replaceChildren();
+
+  (MESSAGE_SUGGESTIONS[state.recipient] || MESSAGE_SUGGESTIONS.family).forEach((suggestion) => {
+    const button = document.createElement("button");
+    const messageText = document.createElement("span");
+    const actionText = document.createElement("span");
+    button.type = "button";
+    button.className = "message-suggestion";
+    button.setAttribute("aria-label", `Utiliser ce message : ${suggestion}`);
+    messageText.className = "suggestion-copy";
+    messageText.textContent = suggestion;
+    actionText.className = "suggestion-action";
+    actionText.textContent = "Utiliser";
+    button.append(messageText, actionText);
+    button.addEventListener("click", () => {
+      messageInput.value = suggestion.slice(0, Number(messageInput.maxLength));
+      state.message = messageInput.value;
+      updateMessageCount();
+      clearShareFallback();
+      queueDraw({ animate: true });
+    });
+    messageSuggestions.append(button);
+  });
+}
+
 function selectTemplate(button) {
   state.templateId = button.dataset.template;
   document.querySelectorAll(".template-choice").forEach((choice) => {
@@ -66,6 +101,17 @@ function selectTemplate(button) {
   });
   clearShareFallback();
   queueDraw({ animate: true });
+}
+
+function selectRecipient(button) {
+  state.recipient = button.dataset.recipient;
+  document.querySelectorAll(".recipient-choice").forEach((choice) => {
+    const selected = choice === button;
+    choice.classList.toggle("is-selected", selected);
+    choice.setAttribute("aria-pressed", String(selected));
+  });
+  updateMessageSuggestions();
+  clearShareFallback();
 }
 
 function selectFormat(button) {
@@ -79,12 +125,68 @@ function selectFormat(button) {
   queueDraw({ animate: true });
 }
 
+function selectPhotoFit(button) {
+  state.photoFit = button.dataset.photoFit;
+  document.querySelectorAll(".photo-fit-choice").forEach((choice) => {
+    const selected = choice === button;
+    choice.classList.toggle("is-selected", selected);
+    choice.setAttribute("aria-pressed", String(selected));
+  });
+  clearShareFallback();
+  queueDraw({ animate: true });
+}
+
+function selectDecoration(button) {
+  state.decoration = button.dataset.decoration;
+  document.querySelectorAll(".decoration-choice").forEach((choice) => {
+    const selected = choice === button;
+    choice.classList.toggle("is-selected", selected);
+    choice.setAttribute("aria-pressed", String(selected));
+  });
+  clearShareFallback();
+  queueDraw({ animate: true });
+}
+
 document.querySelectorAll(".template-choice").forEach((button) => {
   button.addEventListener("click", () => selectTemplate(button));
 });
 
+document.querySelectorAll(".recipient-choice").forEach((button) => {
+  button.addEventListener("click", () => selectRecipient(button));
+});
+
 document.querySelectorAll(".format-choice").forEach((button) => {
   button.addEventListener("click", () => selectFormat(button));
+});
+
+document.querySelectorAll(".photo-fit-choice").forEach((button) => {
+  button.addEventListener("click", () => selectPhotoFit(button));
+});
+
+document.querySelectorAll(".decoration-choice").forEach((button) => {
+  button.addEventListener("click", () => selectDecoration(button));
+});
+
+function openPhotoPicker() {
+  photoInput.click();
+}
+
+photoInput.addEventListener("click", () => {
+  photoInput.value = "";
+});
+
+canvas.addEventListener("click", openPhotoPicker);
+canvas.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    openPhotoPicker();
+  }
+});
+
+recipientNameInput.addEventListener("input", () => {
+  state.recipientName = recipientNameInput.value;
+  clearShareFallback();
+  queueDraw({ animate: true });
 });
 
 photoInput.addEventListener("change", async () => {
@@ -201,6 +303,10 @@ shareButton.addEventListener("click", async () => {
       setStatus("Partage annulé. Ta carte est toujours prête.");
     } else {
       try {
+        if (!whatsappWindow) {
+          whatsappWindow = window.open("about:blank", "_blank");
+          if (whatsappWindow) whatsappWindow.opener = null;
+        }
         downloadCard(canvas, cardFilename());
         finishWhatsAppFallback();
       } catch {
@@ -213,7 +319,7 @@ shareButton.addEventListener("click", async () => {
   }
 });
 
-document.fonts.ready.then(() => {
-  updateMessageCount();
-  drawLatestCard();
-});
+updateMessageCount();
+updateMessageSuggestions();
+drawLatestCard();
+document.fonts.ready.then(drawLatestCard);

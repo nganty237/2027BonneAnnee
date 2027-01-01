@@ -68,7 +68,10 @@ L’image Nginx est versionnée, tourne sous un compte non root sur le port `808
 - Nouveau jour : bleu ciel, soleil doré et vœux lumineux.
 - Lumière : rose doux, lumière dorée et photo encadrée.
 - Sortie PNG en portrait 4:5 ou statut 9:16.
-- Import local jusqu’à 20 Mo, message et signature modifiables.
+- Destinataire au choix (amour, famille, ami(e), collègue), prénom facultatif et messages suggérés.
+- Import local jusqu’à 20 Mo, clic sur l’aperçu pour ajouter ou remplacer la photo, cadrage ajustable.
+- Message et signature modifiables.
+- Décorations au choix : cœurs, étoiles ou confettis.
 - Partage natif de l’image quand le navigateur l’accepte ; téléchargement et lien WhatsApp en secours.
 
 La mascotte vient de ton kit VideoMotionDesign. Elle reste discrète dans l’en-tête ; l’interface garde une ambiance de Nouvel An lumineuse et festive.

@@ -14,8 +14,9 @@ Les attentes de simplicité et de confidentialité sont des hypothèses à confi
 
 - Une page en français, adaptée aux téléphones et ordinateurs.
 - Quatre modèles visuellement différents.
-- Ajout local d’une photo, jusqu’à 20 Mo.
-- Message et signature personnalisables, avec aperçu instantané.
+- Destinataire au choix, prénom facultatif et propositions de messages selon la relation.
+- Ajout local d’une photo, jusqu’à 20 Mo, depuis le bouton ou directement depuis l’aperçu.
+- Message et signature personnalisables, décorations et cadrage de photo, avec aperçu instantané.
 - Formats portrait 4:5 et statut 9:16.
 - Téléchargement PNG et partage depuis le téléphone, avec WhatsApp disponible dans la feuille de partage.
 - Aucune création de compte ni service de stockage.

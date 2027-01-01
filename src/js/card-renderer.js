@@ -45,7 +45,7 @@ function drawSparkle(ctx, x, y, size, color) {
   ctx.restore();
 }
 
-function drawPhotoContent(ctx, photo, x, y, width, height, background) {
+function drawPhotoContent(ctx, photo, x, y, width, height, background, photoFit) {
   ctx.fillStyle = background;
   ctx.fillRect(x, y, width, height);
   if (!photo) {
@@ -60,17 +60,24 @@ function drawPhotoContent(ctx, photo, x, y, width, height, background) {
     ctx.font = "500 26px Arial, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("Ta photo ici", x + width / 2, y + height / 2);
+    ctx.fillText("Clique pour ajouter ta photo", x + width / 2, y + height / 2);
     ctx.restore();
     return;
   }
 
   const photoWidth = photo.naturalWidth || photo.width;
   const photoHeight = photo.naturalHeight || photo.height;
-  const scale = Math.min(width / photoWidth, height / photoHeight);
+  const scale = photoFit === "cover"
+    ? Math.max(width / photoWidth, height / photoHeight)
+    : Math.min(width / photoWidth, height / photoHeight);
   const renderedWidth = photoWidth * scale;
   const renderedHeight = photoHeight * scale;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, width, height);
+  ctx.clip();
   ctx.drawImage(photo, x + (width - renderedWidth) / 2, y + (height - renderedHeight) / 2, renderedWidth, renderedHeight);
+  ctx.restore();
 }
 
 function drawPhotoFrame(ctx, photo, x, y, width, height, options) {
@@ -84,7 +91,7 @@ function drawPhotoFrame(ctx, photo, x, y, width, height, options) {
   ctx.fill();
   roundedRect(ctx, x + inset, y + inset, width - inset * 2, height - inset * 2, Math.max(2, radius - inset / 2));
   ctx.clip();
-  drawPhotoContent(ctx, photo, x + inset, y + inset, width - inset * 2, height - inset * 2, fill);
+  drawPhotoContent(ctx, photo, x + inset, y + inset, width - inset * 2, height - inset * 2, fill, options.photoFit);
   ctx.restore();
 }
 
@@ -120,12 +127,18 @@ function drawMessage(ctx, text, x, y, width, color) {
   lines.slice(0, 3).forEach((line, index) => ctx.fillText(line, x, y + index * size * 1.12, width));
 }
 
-function drawHeading(ctx, width, yearColor, labelColor, yearY) {
+function drawHeading(ctx, width, yearColor, labelColor, yearY, recipientName) {
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   ctx.fillStyle = labelColor;
-  ctx.font = "700 24px Arial, sans-serif";
-  ctx.fillText("BONNE ANNÉE", width / 2, 58);
+  const greeting = recipientName ? "BONNE ANNÉE, " + recipientName.trim().toLocaleUpperCase("fr") : "BONNE ANNÉE";
+  let labelSize = 24;
+  ctx.font = "700 " + labelSize + "px Arial, sans-serif";
+  while (ctx.measureText(greeting).width > width - 150 && labelSize > 16) {
+    labelSize -= 1;
+    ctx.font = "700 " + labelSize + "px Arial, sans-serif";
+  }
+  ctx.fillText(greeting, width / 2, 58);
   ctx.fillStyle = yearColor;
   ctx.font = "800 154px Arial, sans-serif";
   ctx.fillText("2027", width / 2, yearY);
@@ -139,7 +152,7 @@ function drawSignature(ctx, signature, width, height, color) {
   ctx.fillText(signature ? "— " + signature : "— Avec affection", width / 2, height - 48, width - 130);
 }
 
-function drawEclat(ctx, photo, message, signature, width, height, story) {
+function drawEclat(ctx, photo, message, signature, recipientName, photoFit, width, height, story) {
   const background = ctx.createLinearGradient(0, 0, width, height);
   background.addColorStop(0, "#672ed8");
   background.addColorStop(1, "#35108e");
@@ -149,15 +162,15 @@ function drawEclat(ctx, photo, message, signature, width, height, story) {
   drawFirework(ctx, width - 145, story ? 295 : 250, 64, BRAND.pink, 10);
   drawSparkle(ctx, 170, story ? 1285 : 1080, 19, BRAND.gold);
   drawSparkle(ctx, width - 168, story ? 1300 : 1085, 16, BRAND.sky);
-  drawHeading(ctx, width, BRAND.paper, BRAND.gold, story ? 125 : 110);
+  drawHeading(ctx, width, BRAND.paper, BRAND.gold, story ? 125 : 110, recipientName);
   const photoY = story ? 440 : 330;
   const photoHeight = story ? 840 : 565;
-  drawPhotoFrame(ctx, photo, 104, photoY, width - 208, photoHeight, { border: BRAND.gold, fill: "#fff6de", inset: 17, radius: 22 });
+  drawPhotoFrame(ctx, photo, 104, photoY, width - 208, photoHeight, { border: BRAND.gold, fill: "#fff6de", inset: 17, radius: 22, photoFit });
   drawMessage(ctx, message, width / 2, story ? 1360 : 940, width - 180, BRAND.paper);
   drawSignature(ctx, signature, width, height, BRAND.paper);
 }
 
-function drawInstants(ctx, photo, message, signature, width, height, story) {
+function drawInstants(ctx, photo, message, signature, recipientName, photoFit, width, height, story) {
   ctx.fillStyle = "#fff1df";
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = "#f7d3bd";
@@ -166,19 +179,19 @@ function drawInstants(ctx, photo, message, signature, width, height, story) {
   drawFirework(ctx, width - 145, story ? 350 : 270, 62, BRAND.orange);
   drawSparkle(ctx, 135, story ? 1290 : 925, 20, BRAND.purple);
   drawSparkle(ctx, width - 132, story ? 1280 : 920, 18, BRAND.gold);
-  drawHeading(ctx, width, "#ec6b65", BRAND.purple, story ? 135 : 118);
+  drawHeading(ctx, width, "#ec6b65", BRAND.purple, story ? 135 : 118, recipientName);
   const photoY = story ? 445 : 335;
   const photoHeight = story ? 830 : 570;
   ctx.save();
   ctx.translate(width / 2, photoY + photoHeight / 2);
   ctx.rotate(-.012);
-  drawPhotoFrame(ctx, photo, -414, -photoHeight / 2, 828, photoHeight, { border: "#fff", fill: "#ffdcc9", inset: 18, radius: 12 });
+  drawPhotoFrame(ctx, photo, -414, -photoHeight / 2, 828, photoHeight, { border: "#fff", fill: "#ffdcc9", inset: 18, radius: 12, photoFit });
   ctx.restore();
   drawMessage(ctx, message, width / 2, story ? 1350 : 940, width - 190, BRAND.ink);
   drawSignature(ctx, signature, width, height, "#e76763");
 }
 
-function drawNouveauJour(ctx, photo, message, signature, width, height, story) {
+function drawNouveauJour(ctx, photo, message, signature, recipientName, photoFit, width, height, story) {
   ctx.fillStyle = BRAND.sky;
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = "rgba(255,255,255,.25)";
@@ -192,7 +205,7 @@ function drawNouveauJour(ctx, photo, message, signature, width, height, story) {
   drawFirework(ctx, 140, story ? 320 : 250, 56, BRAND.pink, 10);
   drawFirework(ctx, width - 145, story ? 1170 : 940, 50, BRAND.purple, 10);
   drawSparkle(ctx, 170, story ? 1295 : 915, 16, BRAND.orange);
-  drawHeading(ctx, width, BRAND.purple, BRAND.ink, story ? 132 : 112);
+  drawHeading(ctx, width, BRAND.purple, BRAND.ink, story ? 132 : 112, recipientName);
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   ctx.fillStyle = BRAND.purpleDark;
@@ -200,12 +213,12 @@ function drawNouveauJour(ctx, photo, message, signature, width, height, story) {
   ctx.fillText("un nouveau départ", width / 2, story ? 328 : 285);
   const photoY = story ? 450 : 350;
   const photoHeight = story ? 820 : 560;
-  drawPhotoFrame(ctx, photo, 112, photoY, width - 224, photoHeight, { border: BRAND.paper, fill: "#e8f5fb", inset: 18, radius: 17 });
+  drawPhotoFrame(ctx, photo, 112, photoY, width - 224, photoHeight, { border: BRAND.paper, fill: "#e8f5fb", inset: 18, radius: 17, photoFit });
   drawMessage(ctx, message, width / 2, story ? 1360 : 930, width - 190, BRAND.ink);
   drawSignature(ctx, signature, width, height, BRAND.purpleDark);
 }
 
-function drawLumiere(ctx, photo, message, signature, width, height, story) {
+function drawLumiere(ctx, photo, message, signature, recipientName, photoFit, width, height, story) {
   ctx.fillStyle = "#f5dce8";
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = "#fee8c5";
@@ -216,15 +229,59 @@ function drawLumiere(ctx, photo, message, signature, width, height, story) {
   drawFirework(ctx, width - 150, story ? 310 : 250, 56, BRAND.purple, 10);
   drawSparkle(ctx, 165, story ? 1290 : 930, 18, BRAND.pink);
   drawSparkle(ctx, width - 160, story ? 1300 : 925, 20, BRAND.gold);
-  drawHeading(ctx, width, "#48227c", "#d95c7a", story ? 132 : 112);
+  drawHeading(ctx, width, "#48227c", "#d95c7a", story ? 132 : 112, recipientName);
   const photoY = story ? 450 : 345;
   const photoHeight = story ? 820 : 565;
-  drawPhotoFrame(ctx, photo, 115, photoY, width - 230, photoHeight, { border: "#fff", fill: "#fff8ef", inset: 18, radius: 28 });
+  drawPhotoFrame(ctx, photo, 115, photoY, width - 230, photoHeight, { border: "#fff", fill: "#fff8ef", inset: 18, radius: 28, photoFit });
   drawMessage(ctx, message, width / 2, story ? 1360 : 935, width - 185, "#40264f");
   drawSignature(ctx, signature, width, height, "#d95c7a");
 }
 
-export function drawCard(canvas, { templateId, format, photo, message, signature }) {
+function drawHeart(ctx, x, y, size, color) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y + size * .72);
+  ctx.bezierCurveTo(x - size * 1.2, y + size * .08, x - size * .82, y - size * .72, x, y - size * .28);
+  ctx.bezierCurveTo(x + size * .82, y - size * .72, x + size * 1.2, y + size * .08, x, y + size * .72);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawDecoration(ctx, decoration, width, height, story) {
+  if (decoration === "none") return;
+  const top = story ? 390 : 285;
+  const bottom = story ? 1320 : 925;
+  const points = [[48, top], [width - 48, top], [48, bottom], [width - 48, bottom]];
+  if (decoration === "hearts") {
+    points.forEach(([x, y], index) => drawHeart(ctx, x, y, 18, index % 2 ? BRAND.pink : BRAND.purple));
+    return;
+  }
+  if (decoration === "stars") {
+    points.forEach(([x, y], index) => drawSparkle(ctx, x, y, index % 2 ? 20 : 15, index % 2 ? BRAND.gold : BRAND.pink));
+    return;
+  }
+
+  const colors = [BRAND.pink, BRAND.gold, BRAND.purple, BRAND.orange];
+  const rows = story ? [390, 550, 730, 950, 1160, 1390, 1600] : [285, 380, 500, 660, 820, 980, 1120];
+  rows.forEach((y, index) => {
+    [48, width - 48].forEach((x, side) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate((index + side) % 2 ? -.45 : .45);
+      ctx.fillStyle = colors[(index + side) % colors.length];
+      ctx.fillRect(-4, -10, 8, 20);
+      ctx.fillStyle = colors[(index + side + 1) % colors.length];
+      ctx.beginPath();
+      ctx.arc(side ? -14 : 14, 8, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  });
+  drawSparkle(ctx, width / 2, height - 145, 13, BRAND.gold);
+}
+
+export function drawCard(canvas, { templateId, format, photo, message, signature, recipientName, decoration, photoFit }) {
   const width = 1080;
   const height = format === "story" ? 1920 : 1350;
   if (canvas.width !== width || canvas.height !== height) {
@@ -241,5 +298,6 @@ export function drawCard(canvas, { templateId, format, photo, message, signature
     "nouveau-jour": drawNouveauJour,
     lumiere: drawLumiere,
   };
-  (renderers[templateId] || drawNouveauJour)(ctx, photo, message, signature, width, height, story);
+  (renderers[templateId] || drawNouveauJour)(ctx, photo, message, signature, recipientName, photoFit, width, height, story);
+  drawDecoration(ctx, decoration, width, height, story);
 }
